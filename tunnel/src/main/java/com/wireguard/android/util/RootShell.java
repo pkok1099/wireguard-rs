@@ -19,6 +19,7 @@ import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import androidx.annotation.Nullable;
 
@@ -30,6 +31,8 @@ import androidx.annotation.Nullable;
 public class RootShell {
     private static final String SU = "su";
     private static final String TAG = "WireGuard/RootShell";
+    /** A hung root command must not wedge every later tunnel operation. */
+    private static final long COMMAND_TIMEOUT_MS = 30_000;
 
     private final File localBinaryDir;
     private final File localTemporaryDir;
@@ -87,46 +90,72 @@ public class RootShell {
         synchronized (lock) {
             /* Start inside synchronized block to prevent a concurrent call to stop(). */
             start();
+            final Process running = process;
+            final AtomicBoolean finished = new AtomicBoolean(false);
+            final Thread watchdog;
+            if (running != null) {
+                watchdog = new Thread(() -> {
+                    try {
+                        Thread.sleep(COMMAND_TIMEOUT_MS);
+                    } catch (final InterruptedException ignored) {
+                        return;
+                    }
+                    if (finished.compareAndSet(false, true)) {
+                        Log.w(TAG, "Root command timed out; killing the shell");
+                        running.destroy();
+                    }
+                }, "RootShell-timeout");
+                watchdog.setDaemon(true);
+                watchdog.start();
+            } else {
+                watchdog = null;
+            }
             final String marker = UUID.randomUUID().toString();
             final String script = "echo " + marker + "; echo " + marker + " >&2; (" + command +
                     "); ret=$?; echo " + marker + " $ret; echo " + marker + " $ret >&2\n";
             Log.v(TAG, "executing: " + command);
-            stdin.write(script);
-            stdin.flush();
-            String line;
-            int errnoStdout = Integer.MIN_VALUE;
-            int errnoStderr = Integer.MAX_VALUE;
-            int markersSeen = 0;
-            while ((line = stdout.readLine()) != null) {
-                if (line.startsWith(marker)) {
-                    ++markersSeen;
-                    if (line.length() > marker.length() + 1) {
-                        errnoStdout = Integer.valueOf(line.substring(marker.length() + 1));
-                        break;
+            try {
+                stdin.write(script);
+                stdin.flush();
+                String line;
+                int errnoStdout = Integer.MIN_VALUE;
+                int errnoStderr = Integer.MAX_VALUE;
+                int markersSeen = 0;
+                while ((line = stdout.readLine()) != null) {
+                    if (line.startsWith(marker)) {
+                        ++markersSeen;
+                        if (line.length() > marker.length() + 1) {
+                            errnoStdout = Integer.valueOf(line.substring(marker.length() + 1));
+                            break;
+                        }
+                    } else if (markersSeen > 0) {
+                        if (output != null)
+                            output.add(line);
+                        Log.v(TAG, "stdout: " + line);
                     }
-                } else if (markersSeen > 0) {
-                    if (output != null)
-                        output.add(line);
-                    Log.v(TAG, "stdout: " + line);
                 }
-            }
-            while ((line = stderr.readLine()) != null) {
-                if (line.startsWith(marker)) {
-                    ++markersSeen;
-                    if (line.length() > marker.length() + 1) {
-                        errnoStderr = Integer.valueOf(line.substring(marker.length() + 1));
-                        break;
+                while ((line = stderr.readLine()) != null) {
+                    if (line.startsWith(marker)) {
+                        ++markersSeen;
+                        if (line.length() > marker.length() + 1) {
+                            errnoStderr = Integer.valueOf(line.substring(marker.length() + 1));
+                            break;
+                        }
+                    } else if (markersSeen > 2) {
+                        Log.v(TAG, "stderr: " + line);
                     }
-                } else if (markersSeen > 2) {
-                    Log.v(TAG, "stderr: " + line);
                 }
+                if (markersSeen != 4)
+                    throw new RootShellException(Reason.SHELL_MARKER_COUNT_ERROR, markersSeen);
+                if (errnoStdout != errnoStderr)
+                    throw new RootShellException(Reason.SHELL_EXIT_STATUS_READ_ERROR);
+                Log.v(TAG, "exit: " + errnoStdout);
+                return errnoStdout;
+            } finally {
+                finished.set(true);
+                if (watchdog != null)
+                    watchdog.interrupt();
             }
-            if (markersSeen != 4)
-                throw new RootShellException(Reason.SHELL_MARKER_COUNT_ERROR, markersSeen);
-            if (errnoStdout != errnoStderr)
-                throw new RootShellException(Reason.SHELL_EXIT_STATUS_READ_ERROR);
-            Log.v(TAG, "exit: " + errnoStdout);
-            return errnoStdout;
         }
     }
 
