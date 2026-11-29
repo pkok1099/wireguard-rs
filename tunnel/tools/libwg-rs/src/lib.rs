@@ -418,7 +418,11 @@ fn parse_uapi(settings: &str) -> Result<ParsedConfig, String> {
                 private_key = Some(StaticSecret::from(bytes));
             }
             "listen_port" => {
-                listen_port = value.parse::<u16>().ok();
+                listen_port = Some(
+                    value
+                        .parse::<u16>()
+                        .map_err(|_| format!("bad listen_port: {value}"))?,
+                );
             }
             "replace_peers" => {}
             "public_key" => {
@@ -448,17 +452,18 @@ fn parse_uapi(settings: &str) -> Result<ParsedConfig, String> {
                 let Some(peer) = current.as_mut() else {
                     continue;
                 };
-                if let Ok(secs) = value.parse::<u16>() {
-                    peer.keepalive = if secs == 0 { None } else { Some(secs) };
-                }
+                let secs = value
+                    .parse::<u16>()
+                    .map_err(|_| format!("bad persistent_keepalive_interval: {value}"))?;
+                peer.keepalive = if secs == 0 { None } else { Some(secs) };
             }
             "preshared_key" => {
                 let Some(peer) = current.as_mut() else {
                     continue;
                 };
-                if let Some(bytes) = key32(value) {
-                    peer.preshared_key = Some(bytes);
-                }
+                // Do not echo the value: it is secret key material.
+                let bytes = key32(value).ok_or("bad preshared_key")?;
+                peer.preshared_key = Some(bytes);
             }
             _ => {
                 // Unknown UAPI keys (e.g. fwmark) are ignored: the app
@@ -481,16 +486,25 @@ fn parse_uapi(settings: &str) -> Result<ParsedConfig, String> {
 // ---------------------------------------------------------------------------
 
 fn turn_on(_ifname: &str, tun_fd: i32, settings: &str) -> i32 {
+    // Take ownership of the fd Kotlin detached for us BEFORE any fallible work.
+    // After detachFd() the Java side can no longer close it, so every error
+    // return below must drop an OwnedFd to close it exactly once. This mirrors
+    // wireguard-go, which closed tunFd when IpcSet failed.
+    if tun_fd < 0 {
+        log_error("wgTurnOn: invalid tun fd");
+        return -1;
+    }
+    // SAFETY: `tun_fd` is the open descriptor the caller detached for us.
+    let owned = unsafe { OwnedFd::from_raw_fd(tun_fd) };
+
     let parsed = match parse_uapi(settings) {
         Ok(parsed) => parsed,
         Err(e) => {
             log_error(&format!("wgTurnOn: parse settings: {e}"));
+            // `owned` drops here and closes the descriptor.
             return -1;
         }
     };
-
-    // take ownership of the fd Kotlin detached for us (as Go did)
-    let owned = unsafe { OwnedFd::from_raw_fd(tun_fd) };
     let read_owned = match owned.try_clone() {
         Ok(fd) => fd,
         Err(e) => {
@@ -697,4 +711,74 @@ pub extern "system" fn Java_com_wireguard_android_backend_RustBackend_wgVersion(
 #[allow(dead_code)]
 fn _unused_os_str_ext(fd: &std::ffi::OsStr) -> usize {
     fd.as_bytes().len()
+}
+
+// ---------------------------------------------------------------------------
+// Regression tests (host `cargo test`; not part of the Android cdylib)
+// ---------------------------------------------------------------------------
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::fd::IntoRawFd;
+
+    const PRIV: &str = "1111111111111111111111111111111111111111111111111111111111111111";
+    const PUB: &str = "2222222222222222222222222222222222222222222222222222222222222222";
+
+    fn settings(peer_lines: &str) -> String {
+        format!("private_key={PRIV}\nreplace_peers=true\npublic_key={PUB}\n{peer_lines}")
+    }
+
+    #[test]
+    fn canonical_settings_parse() {
+        assert!(parse_uapi(&settings("allowed_ip=10.0.0.0/8\n")).is_ok());
+    }
+
+    #[test]
+    fn zoned_ipv6_allowed_ip_is_rejected() {
+        // Android's numeric parser may accept a zone id and re-emit it; the
+        // engine must reject it instead of leaking the detached TUN fd.
+        let err = match parse_uapi(&settings("allowed_ip=fe80::1%wlan0/64\n")) {
+            Ok(_) => panic!("zoned IPv6 allowed_ip must be rejected"),
+            Err(e) => e,
+        };
+        assert!(err.contains("bad allowed_ip"), "unexpected: {err}");
+    }
+
+    #[test]
+    fn invalid_preshared_key_is_rejected() {
+        // Must fail closed: silently dropping the PSK would downgrade the peer.
+        assert!(parse_uapi(&settings("preshared_key=zz\n")).is_err());
+        assert!(parse_uapi(&settings("preshared_key=0011\n")).is_err());
+    }
+
+    #[test]
+    fn invalid_listen_port_is_rejected() {
+        assert!(parse_uapi(&format!("private_key={PRIV}\nlisten_port=70000\n")).is_err());
+    }
+
+    #[test]
+    fn invalid_keepalive_is_rejected() {
+        assert!(parse_uapi(&settings("persistent_keepalive_interval=70000\n")).is_err());
+    }
+
+    #[test]
+    fn parse_error_closes_the_detached_fd() {
+        // Regression: the caller has already called detachFd(), so a parse
+        // error must close the descriptor instead of orphaning it.
+        let fd = std::fs::File::open("/dev/null").unwrap().into_raw_fd();
+        let rc = turn_on("wg0", fd, &settings("allowed_ip=fe80::1%wlan0/64\n"));
+        assert_eq!(rc, -1);
+        // SAFETY: liveness probe on our own descriptor number.
+        let still_open = unsafe { libc::fcntl(fd, libc::F_GETFD) } >= 0;
+        assert!(
+            !still_open,
+            "turn_on must close the detached fd on a parse error"
+        );
+    }
+
+    #[test]
+    fn negative_fd_is_rejected() {
+        assert_eq!(turn_on("wg0", -1, &settings("allowed_ip=10.0.0.0/8\n")), -1);
+    }
 }
