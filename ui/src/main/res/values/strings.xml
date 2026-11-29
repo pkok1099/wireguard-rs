@@ -253,8 +253,8 @@
     <string name="vpn_not_authorized_error">VPN service not authorized by user</string>
     <string name="vpn_start_error">Unable to start Android VPN service</string>
     <string name="zip_export_error">Unable to export tunnels: %s</string>
-    <string name="zip_export_success">Saved to “%s”</string>
-    <string name="zip_export_summary">Zip file will be saved to downloads folder</string>
+    <string name="zip_export_success">Exported “%s”</string>
+    <string name="zip_export_summary">Exports a zip file that you can share to another app</string>
     <string name="zip_export_title">Export tunnels to zip file</string>
     <string name="biometric_prompt_zip_exporter_title">Authenticate to export tunnels</string>
     <string name="biometric_prompt_private_key_title">Authenticate to view private key</string>

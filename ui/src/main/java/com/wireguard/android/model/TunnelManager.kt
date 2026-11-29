@@ -32,6 +32,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
 /**
@@ -42,6 +43,8 @@ class TunnelManager(private val configStore: ConfigStore) : BaseObservable() {
     private val context: Context = get()
     private val tunnelMap: ObservableSortedKeyedArrayList<String, ObservableTunnel> = ObservableSortedKeyedArrayList(TunnelComparator)
     private var haveLoaded = false
+    /** Always-On and the startup restore can arrive together; never activate twice. */
+    private val restoreMutex = Mutex()
 
     private fun addToList(name: String, config: Config?, state: Tunnel.State): ObservableTunnel {
         val tunnel = ObservableTunnel(this, name, config, state)
@@ -148,15 +151,21 @@ class TunnelManager(private val configStore: ConfigStore) : BaseObservable() {
     suspend fun restoreState(force: Boolean) {
         if (!haveLoaded || (!force && !UserKnobs.restoreOnBoot.first()))
             return
-        val previouslyRunning = UserKnobs.runningTunnels.first()
-        if (previouslyRunning.isEmpty()) return
-        withContext(Dispatchers.IO) {
-            try {
-                tunnelMap.filter { previouslyRunning.contains(it.name) }.map { async(Dispatchers.IO + SupervisorJob()) { setTunnelState(it, Tunnel.State.UP) } }
-                    .awaitAll()
-            } catch (e: Throwable) {
-                Log.e(TAG, Log.getStackTraceString(e))
+        if (!restoreMutex.tryLock())
+            return
+        try {
+            val previouslyRunning = UserKnobs.runningTunnels.first()
+            if (previouslyRunning.isEmpty()) return
+            withContext(Dispatchers.IO) {
+                try {
+                    tunnelMap.filter { previouslyRunning.contains(it.name) }.map { async(Dispatchers.IO + SupervisorJob()) { setTunnelState(it, Tunnel.State.UP) } }
+                        .awaitAll()
+                } catch (e: Throwable) {
+                    Log.e(TAG, Log.getStackTraceString(e))
+                }
             }
+        } finally {
+            restoreMutex.unlock()
         }
     }
 
