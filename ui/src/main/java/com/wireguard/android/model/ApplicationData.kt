@@ -10,8 +10,20 @@ import androidx.databinding.Bindable
 import com.wireguard.android.BR
 import com.wireguard.android.databinding.Keyed
 
-class ApplicationData(val icon: Drawable, val name: String, val packageName: String, isSelected: Boolean) : BaseObservable(), Keyed<String> {
+class ApplicationData(icon: Drawable, val name: String, val packageName: String, isSelected: Boolean) : BaseObservable(), Keyed<String> {
     override val key = name
+
+    /*
+     * Loaded lazily after the row is already visible: decoding a launcher icon
+     * for every installed package before the dialog opens made the split-tunnel
+     * picker take seconds on a normal phone.
+     */
+    @get:Bindable
+    var icon: Drawable = icon
+        set(value) {
+            field = value
+            notifyPropertyChanged(BR.icon)
+        }
 
     @get:Bindable
     var isSelected = isSelected

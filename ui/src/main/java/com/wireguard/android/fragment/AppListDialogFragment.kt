@@ -6,14 +6,20 @@ package com.wireguard.android.fragment
 
 import android.Manifest
 import android.app.Dialog
+import android.content.Context
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.PackageInfoFlags
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
+import android.util.LruCache
 import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.databinding.Observable
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
@@ -27,7 +33,10 @@ import com.wireguard.android.databinding.ObservableKeyedArrayList
 import com.wireguard.android.model.ApplicationData
 import com.wireguard.android.util.ErrorMessages
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 class AppListDialogFragment : DialogFragment() {
@@ -43,13 +52,20 @@ class AppListDialogFragment : DialogFragment() {
         lifecycleScope.launch(Dispatchers.Default) {
             try {
                 val applicationData: MutableList<ApplicationData> = ArrayList()
+                // Enumerate quickly and show rows with a placeholder icon first;
+                // decoding every launcher icon up front is what made this slow.
                 withContext(Dispatchers.IO) {
+                    val placeholder = AppIconCache.placeholder(activity)
                     val packageInfos = getPackagesHoldingPermissions(pm, arrayOf(Manifest.permission.INTERNET))
-                    packageInfos.forEach {
-                        val packageName = it.packageName
-                        val appInfo = it.applicationInfo ?: return@forEach
-                        val appData =
-                            ApplicationData(appInfo.loadIcon(pm), appInfo.loadLabel(pm).toString(), packageName, currentlySelectedApps.contains(packageName))
+                    for (packageInfo in packageInfos) {
+                        val appInfo = packageInfo.applicationInfo ?: continue
+                        val packageName = packageInfo.packageName
+                        val appData = ApplicationData(
+                            placeholder,
+                            appInfo.loadLabel(pm).toString(),
+                            packageName,
+                            currentlySelectedApps.contains(packageName)
+                        )
                         applicationData.add(appData)
                         appData.addOnPropertyChangedCallback(object : Observable.OnPropertyChangedCallback() {
                             override fun onPropertyChanged(sender: Observable?, propertyId: Int) {
@@ -65,6 +81,7 @@ class AppListDialogFragment : DialogFragment() {
                     appData.addAll(applicationData)
                     setButtonText()
                 }
+                loadIcons(pm, applicationData)
             } catch (e: Throwable) {
                 withContext(Dispatchers.Main.immediate) {
                     val error = ErrorMessages[e]
@@ -72,6 +89,36 @@ class AppListDialogFragment : DialogFragment() {
                     Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
                     dismissAllowingStateLoss()
                 }
+            }
+        }
+    }
+
+    /** Fills icons in the background with bounded concurrency and a small cache. */
+    private suspend fun loadIcons(pm: PackageManager, items: List<ApplicationData>) = coroutineScope {
+        val permits = Semaphore(4)
+        for (item in items) {
+            launch(Dispatchers.IO) {
+                permits.withPermit {
+                    val icon = AppIconCache.get(pm, item.packageName) ?: return@withPermit
+                    withContext(Dispatchers.Main.immediate) { item.icon = icon }
+                }
+            }
+        }
+    }
+
+    private object AppIconCache {
+        private val cache = LruCache<String, Drawable>(128)
+
+        fun placeholder(context: Context): Drawable =
+            ContextCompat.getDrawable(context, android.R.drawable.sym_def_app_icon)
+                ?: ColorDrawable(Color.TRANSPARENT)
+
+        fun get(pm: PackageManager, packageName: String): Drawable? {
+            cache.get(packageName)?.let { return it }
+            return try {
+                pm.getApplicationIcon(packageName).also { cache.put(packageName, it) }
+            } catch (_: PackageManager.NameNotFoundException) {
+                null
             }
         }
     }

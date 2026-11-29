@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<paths>
+    <!-- Exported archives live in the app-private cache and are handed to the
+         user-chosen app through a one-shot read grant, never left in shared
+         storage where other packages can read the private keys. -->
+    <cache-path name="export" path="export/" />
+</paths>

@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -51,6 +52,7 @@ object Updater {
     private const val APK_NAME_PREFIX = BuildConfig.APPLICATION_ID + "-"
     private const val APK_NAME_SUFFIX = ".apk"
     private const val LATEST_FILE = "latest.sig"
+    private const val MAX_SIGNED_LIST_BYTES = 1024 * 512 /* 512 KiB */
     private const val RELEASE_PUBLIC_KEY_BASE64 = "RWTAzwGRYr3EC9px0Ia3fbttz8WcVN6wrOwWp2delz4el6SI8XmkKSMp"
     private val CURRENT_VERSION by lazy { Version(BuildConfig.VERSION_NAME) }
 
@@ -223,16 +225,28 @@ object Updater {
     private fun checkForUpdates(): Update? {
         val connection = URL(UPDATE_URL_FMT.format(LATEST_FILE)).openConnection() as HttpURLConnection
         connection.setRequestProperty("User-Agent", Application.USER_AGENT)
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
         connection.connect()
         if (connection.responseCode != HttpURLConnection.HTTP_OK)
             throw IOException(connection.responseMessage)
-        var fileListBytes = ByteArray(1024 * 512 /* 512 KiB */)
-        connection.inputStream.use {
-            val len = it.read(fileListBytes)
-            if (len <= 0)
-                throw IOException("File list is empty")
-            fileListBytes = fileListBytes.sliceArray(0 until len)
+        // Read the signed list to EOF under a hard cap: a single read() could
+        // return a short chunk and silently disable updates.
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        connection.inputStream.use { input ->
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0)
+                    break
+                if (out.size() + n > MAX_SIGNED_LIST_BYTES)
+                    throw IOException("File list too large")
+                out.write(buffer, 0, n)
+            }
         }
+        val fileListBytes = out.toByteArray()
+        if (fileListBytes.isEmpty())
+            throw IOException("File list is empty")
         return verifySignedFileList(fileListBytes.decodeToString()).maxByOrNull { it.version }
     }
 
@@ -259,6 +273,8 @@ object Updater {
         emitProgress(Progress.Downloading(0UL, 0UL), true)
         val connection = URL(UPDATE_URL_FMT.format(update.fileName)).openConnection() as HttpURLConnection
         connection.setRequestProperty("User-Agent", Application.USER_AGENT)
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 30_000
         connection.connect()
         if (connection.responseCode != HttpURLConnection.HTTP_OK)
             throw IOException("Update could not be fetched: ${connection.responseCode}")
