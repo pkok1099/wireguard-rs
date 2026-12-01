@@ -22,9 +22,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
-import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
 object TunnelImporter {
@@ -57,10 +59,14 @@ object TunnelImporter {
 
             if (isZip) {
                 ZipInputStream(contentResolver.openInputStream(uri)).use { zip ->
-                    val reader = BufferedReader(InputStreamReader(zip, StandardCharsets.UTF_8))
-                    var entry: ZipEntry?
+                    var entryCount = 0
+                    var totalBytes = 0L
                     while (true) {
-                        entry = zip.nextEntry ?: break
+                        val entry = zip.nextEntry ?: break
+                        if (++entryCount > MAX_ZIP_ENTRIES) {
+                            throwables.add(IOException("Import aborted: archive has more than $MAX_ZIP_ENTRIES entries"))
+                            break
+                        }
                         name = entry.name
                         idx = name.lastIndexOf('/')
                         if (idx >= 0) {
@@ -69,11 +75,29 @@ object TunnelImporter {
                             }
                             name = name.substring(name.lastIndexOf('/') + 1)
                         }
-                        if (name.lowercase().endsWith(".conf")) {
-                            name = name.substring(0, name.length - ".conf".length)
-                        } else {
+                        if (!name.lowercase().endsWith(".conf")) {
+                            // Drain skipped entries so the next one can be read, but count
+                            // their decompressed size against the total import budget.
+                            val drained = drainBounded(zip, MAX_TOTAL_BYTES - totalBytes)
+                            if (drained == null) {
+                                throwables.add(IOException("Import aborted: archive exceeds ${MAX_TOTAL_BYTES / 1024 / 1024} MB decompressed"))
+                                break
+                            }
+                            totalBytes += drained
                             continue
                         }
+                        name = name.substring(0, name.length - ".conf".length)
+                        val bytes = readBounded(zip, MAX_CONF_BYTES)
+                        if (bytes == null) {
+                            throwables.add(IOException("Import aborted: a .conf entry exceeds ${MAX_CONF_BYTES / 1024 / 1024} MB"))
+                            break
+                        }
+                        totalBytes += bytes.size
+                        if (totalBytes > MAX_TOTAL_BYTES) {
+                            throwables.add(IOException("Import aborted: archive exceeds ${MAX_TOTAL_BYTES / 1024 / 1024} MB decompressed"))
+                            break
+                        }
+                        val reader = BufferedReader(InputStreamReader(ByteArrayInputStream(bytes), StandardCharsets.UTF_8))
                         try {
                             Config.parse(reader)
                         } catch (e: Throwable) {
@@ -146,6 +170,41 @@ object TunnelImporter {
             )
 
         messageCallback(message)
+    }
+
+    // Bound a zip import so a crafted archive cannot expand into unbounded memory
+    // or spawn an unbounded number of persistent tunnels.
+    private const val MAX_ZIP_ENTRIES = 100
+    private const val MAX_CONF_BYTES = 1L * 1024 * 1024
+    private const val MAX_TOTAL_BYTES = 10L * 1024 * 1024
+
+    private fun readBounded(input: InputStream, limit: Long): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0L
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0)
+                break
+            total += n
+            if (total > limit)
+                return null
+            out.write(buffer, 0, n)
+        }
+        return out.toByteArray()
+    }
+
+    private fun drainBounded(input: InputStream, limit: Long): Long? {
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0L
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0)
+                return total
+            total += n
+            if (total > limit)
+                return null
+        }
     }
 
     private const val TAG = "WireGuard/TunnelImporter"
