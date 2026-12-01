@@ -31,10 +31,9 @@
 //! * Socket protection: gotatun does not expose its UDP fd. Instead the
 //!   [`CapturingUdpFactory`] records the fd at `bind()` time, and
 //!   `wgGetSocketV4/V6` return the recorded fd, which Kotlin then passes
-//!   to `VpnService.protect(fd)` exactly as it did for Go. The socket is
-//!   dual-stack, so both calls return the same fd; on an IPv4-only
-//!   fallback `wgGetSocketV6` returns -1 (which `protect()` tolerates
-//!   the same way it tolerated Go's -1).
+//!   to `VpnService.protect(fd)`. The socket is dual-stack, so both calls
+//!   normally return the same fd; on an IPv4-only fallback
+//!   `wgGetSocketV6` returns -1 and Kotlin skips that `protect()` call.
 
 use std::collections::HashMap;
 #[cfg(target_os = "android")]

@@ -334,20 +334,30 @@ public final class RustBackend implements Backend {
             service.setUnderlyingNetworks(null);
 
             builder.setBlocking(true);
+            final int handle;
             try (final ParcelFileDescriptor tun = builder.establish()) {
                 if (tun == null)
                     throw new BackendException(Reason.TUN_CREATION_ERROR);
                 Log.d(TAG, "Rust backend " + wgVersion());
-                currentTunnelHandle = wgTurnOn(tunnel.getName(), tun.detachFd(), rsConfig);
+                handle = wgTurnOn(tunnel.getName(), tun.detachFd(), rsConfig);
+                currentTunnelHandle = handle;
             }
-            if (currentTunnelHandle < 0)
-                throw new BackendException(Reason.GO_ACTIVATION_ERROR_CODE, currentTunnelHandle);
+            if (handle < 0)
+                throw new BackendException(Reason.GO_ACTIVATION_ERROR_CODE, handle);
 
             currentTunnel = tunnel;
             currentConfig = config;
 
-            service.protect(wgGetSocketV4(currentTunnelHandle));
-            service.protect(wgGetSocketV6(currentTunnelHandle));
+            final int fdV4 = wgGetSocketV4(handle);
+            if (fdV4 != -1)
+                service.protect(fdV4);
+            else
+                Log.w(TAG, "No IPv4 UDP socket to protect");
+            final int fdV6 = wgGetSocketV6(handle);
+            if (fdV6 != -1)
+                service.protect(fdV6);
+            else
+                Log.d(TAG, "No IPv6 UDP socket to protect (IPv4-only fallback)");
         } else {
             if (currentTunnelHandle == -1) {
                 Log.w(TAG, "Tunnel already down");
