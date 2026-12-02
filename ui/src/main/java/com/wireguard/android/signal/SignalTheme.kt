@@ -107,8 +107,9 @@ fun SignalWord(
 
 
 /**
- * The switch from the approved sheet: a 40x22 rectangle with a square knob, not a
- * Material pill. On the signal row the track flips to ink and the knob to yellow.
+ * The switch: a yellow track with a dark thumb when on. Built on the Material switch so
+ * the thumb movement is guaranteed; colours are pinned explicitly so the theme primary
+ * cannot leak into the border or the check icon.
  */
 @Composable
 fun SignalSwitch(
@@ -116,44 +117,19 @@ fun SignalSwitch(
     onCheckedChange: (Boolean) -> Unit,
     onSignal: Boolean = false
 ) {
-    val track = when {
-        checked && onSignal -> SignalOnSignal
-        checked -> SignalYellow
-        else -> androidx.compose.ui.graphics.Color.Transparent
-    }
-    val borderColor = if (onSignal) SignalOnSignal else SignalInk
-    val knob = when {
-        checked && onSignal -> SignalYellow
-        checked -> SignalOnSignal
-        else -> if (onSignal) SignalOnSignal else SignalInk
-    }
-    Box(
-        Modifier
-            .size(width = 48.dp, height = 40.dp)
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onValueChange = onCheckedChange
-            ),
-        contentAlignment = androidx.compose.ui.Alignment.Center
-    ) {
-        androidx.compose.foundation.layout.Row(
-            Modifier
-                .size(width = 40.dp, height = 22.dp)
-                .background(track)
-                .border(1.5.dp, borderColor)
-                .padding(2.dp),
-            horizontalArrangement = if (checked) androidx.compose.foundation.layout.Arrangement.End
-            else androidx.compose.foundation.layout.Arrangement.Start,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            Box(
-                Modifier
-                    .size(15.dp)
-                    .background(knob)
-            )
-        }
-    }
+    androidx.compose.material3.Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        thumbContent = null,
+        colors = androidx.compose.material3.SwitchDefaults.colors(
+            checkedThumbColor = if (onSignal) SignalYellow else SignalOnSignal,
+            checkedTrackColor = if (onSignal) SignalOnSignal else SignalYellow,
+            checkedBorderColor = if (onSignal) SignalOnSignal else SignalYellow,
+            checkedIconColor = androidx.compose.ui.graphics.Color.Transparent,
+            uncheckedThumbColor = SignalInk,
+            uncheckedTrackColor = SignalCard,
+            uncheckedBorderColor = SignalInk,
+            uncheckedIconColor = androidx.compose.ui.graphics.Color.Transparent
+        )
+    )
 }
