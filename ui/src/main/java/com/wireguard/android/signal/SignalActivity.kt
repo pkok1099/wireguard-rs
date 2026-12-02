@@ -11,6 +11,7 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -117,6 +118,7 @@ class SignalActivity : ComponentActivity() {
     }
 
     private fun toggle(tunnel: ObservableTunnel, up: Boolean) {
+        Log.d("SignalUi", "toggle ${tunnel.name} -> $up")
         viewModel.markPending(tunnel.name, up)
         lifecycleScope.launch {
             val backend = runCatching { Application.getBackend() }.getOrNull()
@@ -135,6 +137,7 @@ class SignalActivity : ComponentActivity() {
     private fun applyState(tunnel: ObservableTunnel, up: Boolean) {
         lifecycleScope.launch {
             runCatching { tunnel.setStateAsync(if (up) Tunnel.State.UP else Tunnel.State.DOWN) }
+                .onSuccess { Log.d("SignalUi", "state now ${tunnel.state}") }
                 .onFailure {
                     viewModel.clearPending(tunnel.name)
                     toast(it.message ?: "Could not change tunnel state")

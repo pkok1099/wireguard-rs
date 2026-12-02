@@ -64,7 +64,7 @@ private fun Mono(text: String, color: androidx.compose.ui.graphics.Color = Signa
 fun SignalListScreen(
     tunnels: List<ObservableTunnel>,
     configs: Map<String, Config>,
-    optimistic: Map<String, Boolean>,
+    isUp: (ObservableTunnel) -> Boolean,
     revision: Int,
     onToggle: (ObservableTunnel, Boolean) -> Unit,
     onOpen: (ObservableTunnel) -> Unit,
@@ -129,7 +129,7 @@ fun SignalListScreen(
 
             LazyColumn(Modifier.weight(1f)) {
                 items(tunnels, key = { it.name }) { tunnel ->
-                    val up = optimistic[tunnel.name] ?: (tunnel.state == Tunnel.State.UP)
+                    val up = isUp(tunnel)
                     val endpoint = configs[tunnel.name]?.let { c ->
                         c.peers.firstOrNull()?.endpoint?.orElse(null)?.toString()
                     }
@@ -194,14 +194,14 @@ fun SignalListScreen(
 fun SignalDetailScreen(
     tunnel: ObservableTunnel,
     config: Config?,
-    optimistic: Map<String, Boolean>,
+    isUp: (ObservableTunnel) -> Boolean,
     revision: Int,
     onBack: () -> Unit,
     onToggle: (ObservableTunnel, Boolean) -> Unit,
     onEdit: () -> Unit
 ) {
     BackHandler { onBack() }
-    val up = optimistic[tunnel.name] ?: (tunnel.state == Tunnel.State.UP)
+    val up = isUp(tunnel)
     Column(
         Modifier
             .fillMaxSize()
@@ -489,7 +489,6 @@ fun SignalApp(
     val revision = viewModel.revision
     val tunnels = viewModel.tunnels
     val configs = viewModel.configs
-    val optimistic = viewModel.optimistic
 
     val openTunnel = detail?.let { viewModel.findByKey(it.name) } ?: detail
     val editTunnel = editing?.let { viewModel.findByKey(it.name) } ?: editing
@@ -532,7 +531,7 @@ fun SignalApp(
         openTunnel != null -> SignalDetailScreen(
             tunnel = openTunnel,
             config = configs[openTunnel.name],
-            optimistic = optimistic,
+            isUp = { viewModel.isUp(it) },
             revision = revision,
             onBack = { detail = null },
             onToggle = onToggle,
@@ -542,7 +541,7 @@ fun SignalApp(
         else -> SignalListScreen(
             tunnels = tunnels,
             configs = configs,
-            optimistic = optimistic,
+            isUp = { viewModel.isUp(it) },
             revision = revision,
             onToggle = onToggle,
             onOpen = { detail = it },
