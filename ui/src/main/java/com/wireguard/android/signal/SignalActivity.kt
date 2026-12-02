@@ -72,10 +72,12 @@ class SignalActivity : ComponentActivity() {
             val pendingToggle = pending
             pending = null
             if (pendingToggle == null) return@registerForActivityResult
-            if (result.resultCode == Activity.RESULT_OK)
+            if (result.resultCode == Activity.RESULT_OK) {
                 applyState(pendingToggle.first, pendingToggle.second)
-            else
+            } else {
+                viewModel.clearPending(pendingToggle.first.name)
                 toast("VPN permission denied")
+            }
         }
         setContent {
             SignalTheme {
@@ -115,6 +117,7 @@ class SignalActivity : ComponentActivity() {
     }
 
     private fun toggle(tunnel: ObservableTunnel, up: Boolean) {
+        viewModel.markPending(tunnel.name, up)
         lifecycleScope.launch {
             val backend = runCatching { Application.getBackend() }.getOrNull()
             if (backend is RustBackend) {
@@ -132,7 +135,10 @@ class SignalActivity : ComponentActivity() {
     private fun applyState(tunnel: ObservableTunnel, up: Boolean) {
         lifecycleScope.launch {
             runCatching { tunnel.setStateAsync(if (up) Tunnel.State.UP else Tunnel.State.DOWN) }
-                .onFailure { toast(it.message ?: "Could not change tunnel state") }
+                .onFailure {
+                    viewModel.clearPending(tunnel.name)
+                    toast(it.message ?: "Could not change tunnel state")
+                }
             viewModel.refresh()
         }
     }

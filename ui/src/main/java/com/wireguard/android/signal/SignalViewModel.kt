@@ -26,6 +26,21 @@ class SignalViewModel : ViewModel() {
     var revision by mutableIntStateOf(0)
         private set
 
+    /** Optimistic on/off while the backend or the VPN permission is still working. */
+    var optimistic by mutableStateOf<Map<String, Boolean>>(emptyMap())
+        private set
+
+    fun isUp(tunnel: ObservableTunnel): Boolean =
+        optimistic[tunnel.name] ?: (tunnel.state == com.wireguard.android.backend.Tunnel.State.UP)
+
+    fun markPending(name: String, up: Boolean) {
+        optimistic = optimistic + (name to up)
+    }
+
+    fun clearPending(name: String) {
+        if (optimistic.containsKey(name)) optimistic = optimistic - name
+    }
+
     private val callbacks = HashMap<String, Observable.OnPropertyChangedCallback>()
     private var loaded = false
 
@@ -55,6 +70,9 @@ class SignalViewModel : ViewModel() {
         val callback = object : Observable.OnPropertyChangedCallback() {
             override fun onPropertyChanged(sender: Observable, propertyId: Int) {
                 revision++
+                val wanted = optimistic[tunnel.name]
+                if (wanted != null && wanted == (tunnel.state == com.wireguard.android.backend.Tunnel.State.UP))
+                    clearPending(tunnel.name)
                 viewModelScope.launch {
                     runCatching {
                         configs = configs + (tunnel.name to tunnel.getConfigAsync())
