@@ -215,7 +215,10 @@ private fun ToggleKnob(
     ToggleRow(title, subtitle, local ?: stored) { value ->
         local = value
         appScope.launch {
-            runCatching { setter(value) }.onFailure { local = null }
+            runCatching { setter(value) }.onFailure {
+                android.util.Log.e("SignalUi", "pref $title failed", it)
+                local = null
+            }
         }
     }
 }
@@ -225,6 +228,7 @@ private fun ToggleRow(title: String, subtitle: String?, checked: Boolean, onChan
     Row(
         Modifier
             .fillMaxWidth()
+            .clickable { onChange(!checked) }
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

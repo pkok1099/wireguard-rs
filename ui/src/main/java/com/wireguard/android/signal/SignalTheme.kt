@@ -117,13 +117,13 @@ fun SignalSwitch(
 ) {
     val track = when {
         checked && onSignal -> SignalOnSignal
-        checked -> SignalInk
+        checked -> SignalYellow
         else -> androidx.compose.ui.graphics.Color.Transparent
     }
     val borderColor = if (onSignal) SignalOnSignal else SignalInk
     val knob = when {
         checked && onSignal -> SignalYellow
-        checked -> SignalGround
+        checked -> SignalOnSignal
         else -> if (onSignal) SignalOnSignal else SignalInk
     }
     Box(
