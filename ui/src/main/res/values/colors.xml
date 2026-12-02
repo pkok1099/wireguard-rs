@@ -20,6 +20,8 @@
     <color name="keyblock_warning">#7A5C1A</color>
     <color name="keyblock_scrim">#4717191A</color>
     <color name="keyblock_ripple">#1FC9C6BB</color>
+    <color name="keyblock_signal">#E7FF3D</color>
+    <color name="keyblock_on_signal">#17191A</color>
     <!-- TV cards are always paper on the forced-dark TV surface, so their inks are fixed. -->
     <color name="keyblock_tv_paper">#F7F4EC</color>
     <color name="keyblock_tv_ink">#17191A</color>

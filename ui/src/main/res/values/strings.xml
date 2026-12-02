@@ -8,6 +8,7 @@
         <item quantity="other">%d tunnels</item>
     </plurals>
     <string name="tunnels_header">Tunnels</string>
+    <string name="signal_one_at_a_time">One at a time — starting another turns this one off.</string>
     <string name="state_up">Up</string>
     <string name="state_down">Down</string>
     <string name="column_state">State</string>

@@ -35,6 +35,12 @@ object UserKnobs {
             it[MULTIPLE_TUNNELS] ?: false
         }
 
+    suspend fun setMultipleTunnels(on: Boolean) {
+        Application.getPreferencesDataStore().edit {
+            it[MULTIPLE_TUNNELS] = on
+        }
+    }
+
     private val DARK_THEME = booleanPreferencesKey("dark_theme")
     val darkTheme: Flow<Boolean>
         get() = Application.getPreferencesDataStore().data.map {
@@ -53,11 +59,23 @@ object UserKnobs {
             it[ALLOW_REMOTE_CONTROL_INTENTS] ?: false
         }
 
+    suspend fun setAllowRemoteControlIntents(on: Boolean) {
+        Application.getPreferencesDataStore().edit {
+            it[ALLOW_REMOTE_CONTROL_INTENTS] = on
+        }
+    }
+
     private val RESTORE_ON_BOOT = booleanPreferencesKey("restore_on_boot")
     val restoreOnBoot: Flow<Boolean>
         get() = Application.getPreferencesDataStore().data.map {
             it[RESTORE_ON_BOOT] ?: false
         }
+
+    suspend fun setRestoreOnBoot(on: Boolean) {
+        Application.getPreferencesDataStore().edit {
+            it[RESTORE_ON_BOOT] = on
+        }
+    }
 
     private val LAST_USED_TUNNEL = stringPreferencesKey("last_used_tunnel")
     val lastUsedTunnel: Flow<String?>

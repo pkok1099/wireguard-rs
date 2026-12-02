@@ -3,21 +3,30 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 <resources>
-    <!-- Keyblock, dark: a neutral sumi ground, not indigo. -->
-    <color name="keyblock_ground">#121416</color>
-    <color name="keyblock_surface">#1A1D1F</color>
-    <color name="keyblock_plate">#E8E4D9</color>
-    <color name="keyblock_ink">#E8E4D9</color>
-    <color name="keyblock_muted">#9B9F9A</color>
-    <color name="keyblock_rule">#303436</color>
-    <color name="keyblock_up">#82AECF</color>
-    <color name="keyblock_on_up">#121416</color>
-    <color name="keyblock_accent">#88171A</color>
-    <color name="keyblock_accent_on_dark">#E5735C</color>
-    <color name="keyblock_error">#E5735C</color>
-    <color name="keyblock_error_container">#1A1D1F</color>
-    <color name="keyblock_on_error">#121416</color>
-    <color name="keyblock_warning">#D6B25E</color>
-    <color name="keyblock_scrim">#7A000000</color>
-    <color name="keyblock_ripple">#1F303436</color>
+    <!-- Keyblock, dark: SIGNAL. Warm sumi ground, one signal yellow for "alive",
+         one coral for destructive/attention. Everything else is paper-ink on sumi. -->
+    <color name="keyblock_ground">#101010</color>
+    <color name="keyblock_surface">#191917</color>
+    <color name="keyblock_plate">#1F1F1B</color>
+    <color name="keyblock_ink">#F2EDE0</color>
+    <color name="keyblock_muted">#A29C8D</color>
+    <color name="keyblock_rule">#35342C</color>
+    <color name="keyblock_up">#E7FF3D</color>
+    <color name="keyblock_on_up">#121210</color>
+    <color name="keyblock_accent">#FF7A5C</color>
+    <color name="keyblock_accent_on_dark">#FF7A5C</color>
+    <color name="keyblock_error">#FF7A5C</color>
+    <color name="keyblock_error_container">#191917</color>
+    <color name="keyblock_on_error">#101010</color>
+    <color name="keyblock_warning">#F5C84A</color>
+    <color name="keyblock_scrim">#B3000000</color>
+    <color name="keyblock_ripple">#33F2EDE0</color>
+    <color name="keyblock_signal">#E7FF3D</color>
+    <color name="keyblock_on_signal">#121210</color>
+    <!-- TV cards are always paper on the forced-dark TV surface, so their inks are fixed. -->
+    <color name="keyblock_tv_paper">#F7F4EC</color>
+    <color name="keyblock_tv_ink">#17191A</color>
+    <color name="keyblock_tv_muted">#626660</color>
+    <color name="keyblock_tv_rule">#17191A</color>
+    <color name="keyblock_tv_up">#E7FF3D</color>
 </resources>

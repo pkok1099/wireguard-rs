@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <import type="com.wireguard.android.model.ObservableTunnel" />
+
+        <import type="com.wireguard.android.backend.Tunnel.State" />
+
+        <variable
+            name="collection"
+            type="com.wireguard.android.databinding.ObservableKeyedArrayList&lt;String, ObservableTunnel&gt;" />
+
+        <variable
+            name="key"
+            type="String" />
+
+        <variable
+            name="item"
+            type="com.wireguard.android.model.ObservableTunnel" />
+
+        <variable
+            name="fragment"
+            type="com.wireguard.android.fragment.TunnelListFragment" />
+    </data>
+
+    <com.wireguard.android.widget.MultiselectableRelativeLayout
+        android:id="@+id/tunnel_list_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/list_item_background"
+        android:descendantFocusability="beforeDescendants"
+        android:focusable="true"
+        android:minHeight="@dimen/keyblock_list_row"
+        app:signalRow="@{item.state}"
+        android:nextFocusRight="@+id/tunnel_switch">
+
+        <TextView
+            android:id="@+id/tunnel_state"
+            android:layout_width="@dimen/keyblock_state_column"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="@dimen/keyblock_screen_margin"
+            android:importantForAccessibility="no"
+            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.State"
+            app:signalStateWord="@{item.state}"
+            tools:text="Up" />
+
+        <TextView
+            android:id="@+id/tunnel_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/keyblock_space_8"
+            android:layout_toEndOf="@id/tunnel_state"
+            android:layout_toStartOf="@id/tunnel_switch"
+            android:breakStrategy="simple"
+            android:text="@{key}"
+            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Title"
+            android:textColor="?attr/keyblockInk"
+            tools:text="@sample/interface_names.json/names/names/name" />
+
+        <com.wireguard.android.widget.ToggleSwitch
+            android:id="@+id/tunnel_switch"
+            style="@style/Widget.WireGuard.Keyblock.Switch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/keyblock_screen_margin"
+            android:nextFocusLeft="@+id/tunnel_list_item"
+            app:checked="@{item.state == State.UP}"
+            app:onBeforeCheckedChanged="@{fragment::setTunnelState}"
+            tools:checked="@sample/interface_names.json/names/checked/checked" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/keyblock_rule"
+            android:layout_alignParentBottom="true"
+            android:background="?attr/keyblockRule" />
+    </com.wireguard.android.widget.MultiselectableRelativeLayout>
+</layout>

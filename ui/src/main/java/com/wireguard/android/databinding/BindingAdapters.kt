@@ -4,7 +4,9 @@
  */
 package com.wireguard.android.databinding
 
+import android.graphics.Typeface
 import android.text.InputFilter
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
@@ -24,6 +26,7 @@ import com.wireguard.android.R
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowConfigurationHandler
 import com.wireguard.android.util.resolveAttribute
+import com.wireguard.android.widget.SignalWordView
 import com.wireguard.android.widget.ToggleSwitch
 import com.wireguard.android.widget.ToggleSwitch.OnBeforeCheckedChangeListener
 import com.wireguard.android.widget.TvCardView
@@ -147,6 +150,43 @@ object BindingAdapters {
         val up = state == Tunnel.State.UP
         view.setText(if (up) R.string.state_up else R.string.state_down)
         view.setTextColor(view.context.resolveAttribute(if (up) R.attr.keyblockUp else R.attr.keyblockMuted))
+    }
+
+    @JvmStatic
+    @BindingAdapter("signalWord")
+    fun setSignalWord(view: SignalWordView, state: Tunnel.State?) {
+        view.setWord(
+            when (state) {
+                Tunnel.State.UP -> "UP"
+                Tunnel.State.DOWN -> "DOWN"
+                else -> ""
+            }
+        )
+    }
+
+    @JvmStatic
+    @BindingAdapter("signalStateWord")
+    fun setSignalStateWord(view: TextView, state: Tunnel.State?) {
+        val up = state == Tunnel.State.UP
+        view.text = if (up) "UP" else "DOWN"
+        view.setTextColor(view.context.resolveAttribute(if (up) R.attr.keyblockOnSignal else R.attr.keyblockMuted))
+    }
+
+    /**
+     * Night list rows: the tunnel that is up becomes a signal-yellow block and its
+     * name jumps a step. Only one tunnel can be up at a time, so the list reads
+     * like a radio group, not a dashboard.
+     */
+    @JvmStatic
+    @BindingAdapter("signalRow")
+    fun setSignalRow(view: View, state: Tunnel.State?) {
+        val up = state == Tunnel.State.UP
+        view.setBackgroundResource(if (up) R.drawable.signal_row_active else R.drawable.list_item_background)
+        view.findViewById<TextView>(R.id.tunnel_name)?.apply {
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (up) 28f else 24f)
+            setTypeface(typeface, if (up) Typeface.BOLD else Typeface.NORMAL)
+            setTextColor(context.resolveAttribute(R.attr.keyblockInk))
+        }
     }
 
     @JvmStatic

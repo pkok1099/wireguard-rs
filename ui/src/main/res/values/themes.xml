@@ -44,6 +44,8 @@
         <item name="keyblockAccentOnDark">@color/keyblock_accent_on_dark</item>
         <item name="keyblockError">@color/keyblock_error</item>
         <item name="keyblockWarning">@color/keyblock_warning</item>
+        <item name="keyblockSignal">@color/keyblock_signal</item>
+        <item name="keyblockOnSignal">@color/keyblock_on_signal</item>
         <item name="preferenceCategoryTitleTextAppearance">@style/TextAppearance.WireGuard.Keyblock.Category</item>
         <item name="preferenceCategoryTitleTextColor">@color/keyblock_muted</item>
     </style>

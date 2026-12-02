@@ -22,4 +22,10 @@
     <attr name="keyblockAccentOnDark" format="color" />
     <attr name="keyblockError" format="color" />
     <attr name="keyblockWarning" format="color" />
+    <attr name="keyblockSignal" format="color" />
+    <attr name="keyblockOnSignal" format="color" />
+    <declare-styleable name="SignalWordView">
+        <attr name="signalOnBand" format="boolean" />
+        <attr name="signalTextSize" format="dimension" />
+    </declare-styleable>
 </resources>

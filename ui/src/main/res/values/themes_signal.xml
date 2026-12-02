@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<resources>
+    <style name="Theme.Signal" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/keyblock_ground</item>
+        <item name="android:statusBarColor">@color/keyblock_ground</item>
+        <item name="android:navigationBarColor">@color/keyblock_ground</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
