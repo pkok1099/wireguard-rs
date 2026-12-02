@@ -31,8 +31,6 @@
         <item name="colorOnSurfaceInverse">@color/keyblock_ground</item>
         <item name="colorSurfaceInverse">@color/keyblock_ink</item>
         <item name="colorPrimaryInverse">@color/keyblock_up</item>
-        <item name="colorSurfaceTint">@color/keyblock_up</item>
-        <item name="colorScrim">@color/keyblock_scrim</item>
         <item name="colorControlHighlight">@color/keyblock_ripple</item>
         <item name="keyblockGround">@color/keyblock_ground</item>
         <item name="keyblockSurface">@color/keyblock_surface</item>
