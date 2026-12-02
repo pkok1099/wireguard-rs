@@ -12,9 +12,17 @@
                 <color android:color="?attr/colorSurfaceVariant" />
             </item>
             <item android:state_activated="true">
-                <color android:color="?attr/colorControlHighlight" />
+                <color android:color="?attr/colorSurfaceVariant" />
             </item>
         </selector>
     </item>
+    <item
+        android:drawable="@drawable/keyblock_selected_rule"
+        android:gravity="top"
+        android:height="1dp" />
+    <item
+        android:drawable="@drawable/keyblock_selected_rule"
+        android:gravity="bottom"
+        android:height="1dp" />
     <item android:drawable="?attr/selectableItemBackground" />
 </layer-list>

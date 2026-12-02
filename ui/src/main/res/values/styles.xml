@@ -4,8 +4,173 @@
   -->
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Keyblock type scale: sans-serif for prose, monospace for data. -->
+    <style name="TextAppearance.WireGuard.Keyblock.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.18</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.33</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.State" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/keyblockMuted</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.33</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Column" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/keyblockMuted</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.33</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Section" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/keyblockMuted</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.33</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Category" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/keyblockMuted</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.33</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Label" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/keyblockMuted</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.33</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Value" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.54</item>
+        <item name="android:breakStrategy">simple</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.43</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Numeric" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:lineSpacingMultiplier">1.375</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:lineSpacingMultiplier">1.43</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.Log" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+        <item name="android:lineSpacingMultiplier">1.5</item>
+    </style>
+
+    <style name="TextAppearance.WireGuard.Keyblock.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:letterSpacing">0.0</item>
+    </style>
+
+    <style name="ShapeAppearance.WireGuard.Keyblock.Square" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="Widget.WireGuard.Keyblock.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:thumb">@drawable/keyblock_switch_thumb</item>
+        <item name="android:track">@drawable/keyblock_switch_track</item>
+        <item name="android:thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="useMaterialThemeColors">false</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:switchMinWidth">44dp</item>
+        <item name="android:switchPadding">8dp</item>
+    </style>
+
+    <style name="Widget.WireGuard.Keyblock.Action" parent="Widget.Material3.Button.IconButton">
+        <item name="android:minWidth">56dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="backgroundTint">?attr/keyblockSurface</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">?attr/keyblockRule</item>
+        <item name="iconTint">?attr/keyblockInk</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="rippleColor">?attr/keyblockRule</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.WireGuard.Keyblock.SheetButton" parent="Widget.Material3.Button.TextButton.Icon">
+        <item name="android:textAppearance">@style/TextAppearance.WireGuard.Keyblock.Button</item>
+        <item name="android:textColor">?attr/keyblockInk</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="iconTint">?attr/keyblockInk</item>
+        <item name="iconSize">24dp</item>
+        <item name="iconPadding">16dp</item>
+        <item name="rippleColor">?attr/keyblockRule</item>
+        <item name="elevation">0dp</item>
+    </style>
+
     <style name="WireGuardTheme.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">?attr/colorSurface</item>
+        <item name="android:background">@drawable/keyblock_toolbar_background</item>
+        <item name="android:elevation">0dp</item>
+        <item name="titleTextAppearance">@style/TextAppearance.WireGuard.Keyblock.ToolbarTitle</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.WireGuard.Keyblock.Title</item>
     </style>
 
     <style name="AppThemeBase" parent="WireGuardTheme">
@@ -20,13 +185,19 @@
     <style name="AppTheme" parent="AppThemeBase" />
 
     <style name="WireGuardTheme.MaterialCardView" parent="Widget.Material3.CardView.Elevated">
-        <item name="cornerRadius">4dp</item>
-        <item name="contentPadding">8dp</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="contentPadding">0dp</item>
+    </style>
+
+    <style name="Widget.WireGuard.Keyblock.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.WireGuard.Keyblock.Square</item>
     </style>
 
     <style name="WireGuardTheme.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="android:windowIsFloating">false</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="bottomSheetStyle">@style/Widget.WireGuard.Keyblock.BottomSheet</item>
     </style>
 
     <style name="NoBackgroundTheme" parent="AppTheme">

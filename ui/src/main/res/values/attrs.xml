@@ -10,4 +10,16 @@
         <attr name="state_isUp" format="boolean" />
         <attr name="state_isDeleting" format="boolean" />
     </declare-styleable>
+    <attr name="keyblockGround" format="color" />
+    <attr name="keyblockSurface" format="color" />
+    <attr name="keyblockPlate" format="color" />
+    <attr name="keyblockInk" format="color" />
+    <attr name="keyblockMuted" format="color" />
+    <attr name="keyblockRule" format="color" />
+    <attr name="keyblockUp" format="color" />
+    <attr name="keyblockOnUp" format="color" />
+    <attr name="keyblockAccent" format="color" />
+    <attr name="keyblockAccentOnDark" format="color" />
+    <attr name="keyblockError" format="color" />
+    <attr name="keyblockWarning" format="color" />
 </resources>

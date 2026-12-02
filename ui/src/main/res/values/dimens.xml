@@ -9,4 +9,40 @@
     <dimen name="bottom_sheet_top_padding">8dp</dimen>
     <dimen name="bottom_sheet_icon_padding">16dp</dimen>
     <dimen name="tunnel_list_placeholder_margin">16dp</dimen>
+
+    <!-- Keyblock spacing scale: 4dp grid. -->
+    <dimen name="keyblock_space_4">4dp</dimen>
+    <dimen name="keyblock_space_8">8dp</dimen>
+    <dimen name="keyblock_space_12">12dp</dimen>
+    <dimen name="keyblock_space_16">16dp</dimen>
+    <dimen name="keyblock_space_24">24dp</dimen>
+    <dimen name="keyblock_space_32">32dp</dimen>
+    <dimen name="keyblock_space_48">48dp</dimen>
+
+    <dimen name="keyblock_screen_margin">16dp</dimen>
+    <dimen name="keyblock_screen_margin_tablet">24dp</dimen>
+    <dimen name="keyblock_list_row">56dp</dimen>
+    <dimen name="keyblock_table_row">44dp</dimen>
+    <dimen name="keyblock_state_column">56dp</dimen>
+    <dimen name="keyblock_label_column">96dp</dimen>
+    <dimen name="keyblock_switch_width">44dp</dimen>
+    <dimen name="keyblock_switch_height">28dp</dimen>
+    <dimen name="keyblock_knob">20dp</dimen>
+    <dimen name="keyblock_touch_target">48dp</dimen>
+    <dimen name="keyblock_action">56dp</dimen>
+    <dimen name="keyblock_icon">24dp</dimen>
+    <dimen name="keyblock_logo">64dp</dimen>
+    <dimen name="keyblock_rule">1dp</dimen>
+    <dimen name="keyblock_state_rule">2dp</dimen>
+    <dimen name="keyblock_log_time_column">88dp</dimen>
+    <dimen name="keyblock_log_level_column">16dp</dimen>
+    <dimen name="keyblock_list_bottom_padding">88dp</dimen>
+    <dimen name="keyblock_colophon_icon">32dp</dimen>
+    <dimen name="keyblock_tv_card_width">225dp</dimen>
+    <dimen name="keyblock_tv_card_height">110dp</dimen>
+    <dimen name="keyblock_tv_file_card_width">320dp</dimen>
+    <dimen name="keyblock_tv_file_card_height">50dp</dimen>
+    <dimen name="keyblock_tv_banner_width">320dp</dimen>
+    <dimen name="keyblock_tv_banner_height">67dp</dimen>
+    <dimen name="keyblock_tv_banner_margin">5dp</dimen>
 </resources>

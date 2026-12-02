@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ObservableList
@@ -20,11 +21,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.wireguard.android.BR
 import com.wireguard.android.R
+import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.databinding.ObservableKeyedRecyclerViewAdapter.RowConfigurationHandler
+import com.wireguard.android.util.resolveAttribute
 import com.wireguard.android.widget.ToggleSwitch
 import com.wireguard.android.widget.ToggleSwitch.OnBeforeCheckedChangeListener
 import com.wireguard.android.widget.TvCardView
 import com.wireguard.config.Attribute
+import com.wireguard.config.Config
 import com.wireguard.config.InetNetwork
 import java.net.InetAddress
 import java.util.Optional
@@ -134,6 +138,29 @@ object BindingAdapters {
         listener: OnBeforeCheckedChangeListener?
     ) {
         view.setOnBeforeCheckedChangeListener(listener)
+    }
+
+    @JvmStatic
+    @BindingAdapter("stateWord")
+    fun setStateWord(view: TextView, state: Tunnel.State?) {
+        val up = state == Tunnel.State.UP
+        view.setText(if (up) R.string.state_up else R.string.state_down)
+        view.setTextColor(view.context.resolveAttribute(if (up) R.attr.keyblockUp else R.attr.keyblockMuted))
+    }
+
+    @JvmStatic
+    @BindingAdapter("endpointMetadata")
+    fun setEndpointMetadata(view: TextView, config: Config?) {
+        val endpoint = config?.peers?.firstOrNull()?.endpoint?.orElse(null)?.toString()
+        view.text = endpoint ?: view.context.getString(R.string.no_endpoint)
+    }
+
+    @JvmStatic
+    @BindingAdapter("tvStateWord")
+    fun setTvStateWord(view: TextView, state: Tunnel.State?) {
+        val up = state == Tunnel.State.UP
+        view.setText(if (up) R.string.state_up else R.string.state_down)
+        view.setTextColor(ContextCompat.getColor(view.context, if (up) R.color.keyblock_tv_up else R.color.keyblock_tv_muted))
     }
 
     @JvmStatic
