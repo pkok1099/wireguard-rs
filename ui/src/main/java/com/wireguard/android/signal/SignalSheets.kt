@@ -213,6 +213,7 @@ private fun ToggleKnob(
     LaunchedEffect(stored) { if (local == stored) local = null }
     val appScope = remember { Application.getCoroutineScope() }
     ToggleRow(title, subtitle, local ?: stored) { value ->
+        android.util.Log.d("SignalUi", "pref $title -> $value (stored=$stored)")
         local = value
         appScope.launch {
             runCatching { setter(value) }.onFailure {

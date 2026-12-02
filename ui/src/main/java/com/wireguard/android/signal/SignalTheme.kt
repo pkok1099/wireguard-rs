@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -138,15 +139,18 @@ fun SignalSwitch(
             ),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
-        Box(
+        androidx.compose.foundation.layout.Row(
             Modifier
                 .size(width = 40.dp, height = 22.dp)
                 .background(track)
                 .border(1.5.dp, borderColor)
+                .padding(2.dp),
+            horizontalArrangement = if (checked) androidx.compose.foundation.layout.Arrangement.End
+            else androidx.compose.foundation.layout.Arrangement.Start,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             Box(
                 Modifier
-                    .offset(x = if (checked) 21.dp else 2.dp, y = 2.dp)
                     .size(15.dp)
                     .background(knob)
             )
