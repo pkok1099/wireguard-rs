@@ -22,6 +22,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +37,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wireguard.android.Application
 import com.wireguard.android.util.UserKnobs
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -118,9 +121,6 @@ fun SettingsScreen(
     versionName: String
 ) {
     val scope = rememberCoroutineScope()
-    val restoreOnBoot by UserKnobs.restoreOnBoot.collectAsState(initial = false)
-    val multipleTunnels by UserKnobs.multipleTunnels.collectAsState(initial = false)
-    val remoteControl by UserKnobs.allowRemoteControlIntents.collectAsState(initial = false)
 
     Column(
         Modifier
@@ -145,20 +145,27 @@ fun SettingsScreen(
         )
         Spacer(Modifier.height(14.dp))
         SettingsGroup("01", "Tunnel") {
-            ToggleRow("Restore on boot", "Bring tunnels up after a reboot", restoreOnBoot) {
-                scope.launch { UserKnobs.setRestoreOnBoot(it) }
-            }
-            ToggleRow(
-                "Multiple simultaneous tunnels",
-                "More than one can be up at once",
-                multipleTunnels
-            ) { scope.launch { UserKnobs.setMultipleTunnels(it) } }
+            ToggleKnob(
+                flow = UserKnobs.restoreOnBoot,
+                setter = UserKnobs::setRestoreOnBoot,
+                title = "Restore on boot",
+                subtitle = "Bring tunnels up after a reboot"
+            )
+            ToggleKnob(
+                flow = UserKnobs.multipleTunnels,
+                setter = UserKnobs::setMultipleTunnels,
+                title = "Multiple simultaneous tunnels",
+                subtitle = "Kernel module backend only — the Rust backend runs one tunnel"
+            )
         }
         Spacer(Modifier.height(14.dp))
         SettingsGroup("02", "Advanced") {
-            ToggleRow("Allow remote control apps", null, remoteControl) {
-                scope.launch { UserKnobs.setAllowRemoteControlIntents(it) }
-            }
+            ToggleKnob(
+                flow = UserKnobs.allowRemoteControlIntents,
+                setter = UserKnobs::setAllowRemoteControlIntents,
+                title = "Allow remote control apps",
+                subtitle = null
+            )
             LinkRow("View application log", "Logs may assist with debugging", onOpenLog)
             if (addTileAvailable) LinkRow("Add tile to quick settings panel", null, onAddTile)
         }
@@ -187,6 +194,30 @@ private fun SettingsGroup(number: String, title: String, content: @Composable ()
     }
     HorizontalDivider(color = SignalInk, thickness = 1.dp)
     content()
+}
+
+/**
+ * A preference row that flips immediately and persists on the application scope, so
+ * leaving the screen right after tapping cannot cancel the write.
+ */
+@Composable
+private fun ToggleKnob(
+    flow: Flow<Boolean>,
+    setter: suspend (Boolean) -> Unit,
+    title: String,
+    subtitle: String?
+) {
+    val rememberedFlow = remember { flow }
+    val stored by rememberedFlow.collectAsState(initial = false)
+    var local by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(stored) { if (local == stored) local = null }
+    val appScope = remember { Application.getCoroutineScope() }
+    ToggleRow(title, subtitle, local ?: stored) { value ->
+        local = value
+        appScope.launch {
+            runCatching { setter(value) }.onFailure { local = null }
+        }
+    }
 }
 
 @Composable
