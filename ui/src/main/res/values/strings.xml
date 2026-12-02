@@ -3,6 +3,24 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 <resources>
+    <plurals name="n_tunnels">
+        <item quantity="one">%d tunnel</item>
+        <item quantity="other">%d tunnels</item>
+    </plurals>
+    <string name="tunnels_header">Tunnels</string>
+    <string name="state_up">Up</string>
+    <string name="state_down">Down</string>
+    <string name="column_state">State</string>
+    <string name="column_name">Name</string>
+    <string name="no_tunnels">No tunnels</string>
+    <string name="add_tunnel">Add tunnel</string>
+    <string name="no_endpoint">No endpoint</string>
+    <string name="no_handshake">No handshake</string>
+    <string name="rx_label">rx</string>
+    <string name="tx_label">tx</string>
+    <string name="settings_section_tunnel">Tunnel</string>
+    <string name="settings_section_advanced">Advanced</string>
+    <string name="settings_section_about">About</string>
     <plurals name="delete_error">
         <item quantity="one">Unable to delete %d tunnel: %s</item>
         <item quantity="other">Unable to delete %d tunnels: %s</item>

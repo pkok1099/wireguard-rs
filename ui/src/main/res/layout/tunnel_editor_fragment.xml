@@ -31,7 +31,7 @@
         android:id="@+id/main_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurface">
+        android:background="?attr/keyblockGround">
 
         <ScrollView
             android:layout_width="match_parent"
@@ -40,70 +40,90 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingStart="@dimen/keyblock_screen_margin"
+                android:paddingTop="@dimen/keyblock_space_24"
+                android:paddingEnd="@dimen/keyblock_screen_margin"
+                android:paddingBottom="@dimen/keyblock_space_48">
 
-                <com.google.android.material.card.MaterialCardView
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/keyblock_rule"
+                    android:background="?attr/keyblockRule" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/keyblock_space_8"
+                    android:text="@string/interface_title"
+                    android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Section" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginEnd="8dp"
-                    android:layout_marginBottom="16dp">
+                    android:layout_marginTop="@dimen/keyblock_space_4"
+                    android:orientation="vertical">
 
-                    <androidx.constraintlayout.widget.ConstraintLayout
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/keyblock_table_row"
+                        android:minHeight="@dimen/keyblock_list_row"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/keyblock_space_8"
+                        android:paddingBottom="@dimen/keyblock_space_8">
 
-                        <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/interface_title"
+                        <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_margin="8dp"
-                            android:layout_marginTop="32dp"
-                            android:text="@string/interface_title"
-                            android:textAppearance="?attr/textAppearanceTitleMedium"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            android:labelFor="@id/interface_name_text"
+                            android:text="@string/name"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/interface_name_layout"
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/interface_name_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:imeOptions="actionNext"
+                            android:inputType="textNoSuggestions|textVisiblePassword"
+                            android:nextFocusDown="@id/private_key_text"
+                            android:nextFocusForward="@id/private_key_text"
+                            android:text="@={name}"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Body"
+                            android:textColor="?attr/keyblockInk"
+                            android:textColorHint="?attr/keyblockMuted"
+                            app:filter="@{NameInputFilter.newInstance()}" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/keyblock_table_row"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/keyblock_list_row"
+                        android:orientation="horizontal"
+                        android:paddingTop="@dimen/keyblock_space_8"
+                        android:paddingBottom="@dimen/keyblock_space_8">
+
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:hint="@string/name"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/interface_title">
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/interface_name_text"
-                                android:layout_width="match_parent"
+                            <TextView
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:imeOptions="actionNext"
-                                android:inputType="textNoSuggestions|textVisiblePassword"
-                                android:nextFocusDown="@id/private_key_text"
-                                android:nextFocusForward="@id/private_key_text"
-                                android:text="@={name}"
-                                app:filter="@{NameInputFilter.newInstance()}" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:labelFor="@id/private_key_text"
+                                android:text="@string/private_key"
+                                android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/private_key_text_layout"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:hint="@string/private_key"
-                            app:endIconContentDescription="@string/generate_new_private_key"
-                            app:endIconDrawable="@drawable/ic_action_generate"
-                            app:endIconMode="custom"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/interface_name_layout">
-
-                            <com.google.android.material.textfield.TextInputEditText
+                            <androidx.appcompat.widget.AppCompatEditText
                                 android:id="@+id/private_key_text"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:background="@null"
                                 android:imeOptions="actionNext"
                                 android:inputType="textNoSuggestions|textPassword"
                                 android:nextFocusUp="@id/interface_name_text"
@@ -111,184 +131,229 @@
                                 android:nextFocusForward="@id/public_key_text"
                                 android:onClick="@{fragment::onKeyClick}"
                                 android:text="@={config.interface.privateKey}"
+                                android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Value"
+                                android:textColor="?attr/keyblockInk"
                                 app:filter="@{KeyInputFilter.newInstance()}"
                                 app:onFocusChange="@{fragment::onKeyFocusChange}" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/public_key_label_layout"
-                            android:layout_width="0dp"
+                        <androidx.appcompat.widget.AppCompatImageButton
+                            android:id="@+id/private_key_generate"
+                            android:layout_width="@dimen/keyblock_touch_target"
+                            android:layout_height="@dimen/keyblock_touch_target"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/generate_new_private_key"
+                            android:src="@drawable/ic_action_generate"
+                            android:tint="?attr/keyblockInk" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/keyblock_table_row"
+                        android:minHeight="@dimen/keyblock_list_row"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/keyblock_space_8"
+                        android:paddingBottom="@dimen/keyblock_space_8">
+
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:hint="@string/public_key"
-                            app:expandedHintEnabled="false"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/private_key_text_layout">
+                            android:labelFor="@id/public_key_text"
+                            android:text="@string/public_key"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label" />
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/public_key_text"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:editable="false"
-                                android:ellipsize="end"
-                                android:focusable="false"
-                                android:hint="@string/hint_generated"
-                                android:imeOptions="actionNext"
-                                android:nextFocusUp="@id/private_key_text"
-                                android:nextFocusDown="@id/addresses_label_text"
-                                android:nextFocusForward="@id/addresses_label_text"
-                                android:onClick="@{ClipboardUtils::copyTextView}"
-                                android:singleLine="true"
-                                android:text="@{config.interface.publicKey}" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/addresses_label_layout"
-                            android:layout_width="0dp"
+                        <TextView
+                            android:id="@+id/public_key_text"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:hint="@string/addresses"
-                            app:layout_constraintEnd_toStartOf="@id/listen_port_label_layout"
-                            app:layout_constraintHorizontal_chainStyle="spread"
-                            app:layout_constraintHorizontal_weight="0.7"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/public_key_label_layout">
+                            android:breakStrategy="simple"
+                            android:clickable="true"
+                            android:contentDescription="@string/public_key"
+                            android:focusable="true"
+                            android:onClick="@{ClipboardUtils::copyTextView}"
+                            android:text="@{config.interface.publicKey}"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Value" />
+                    </LinearLayout>
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/addresses_label_text"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:imeOptions="actionNext"
-                                android:inputType="textNoSuggestions|textVisiblePassword"
-                                android:nextFocusUp="@id/public_key_text"
-                                android:nextFocusDown="@id/dns_servers_text"
-                                android:nextFocusForward="@id/listen_port_text"
-                                android:text="@={config.interface.addresses}" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/keyblock_table_row"
+                        android:minHeight="@dimen/keyblock_list_row"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/keyblock_space_8"
+                        android:paddingBottom="@dimen/keyblock_space_8">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/listen_port_label_layout"
-                            android:layout_width="0dp"
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:hint="@string/listen_port"
-                            app:expandedHintEnabled="false"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintHorizontal_weight="0.3"
-                            app:layout_constraintStart_toEndOf="@id/addresses_label_layout"
-                            app:layout_constraintTop_toBottomOf="@id/public_key_label_layout">
+                            android:labelFor="@id/addresses_label_text"
+                            android:text="@string/addresses"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label" />
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/listen_port_text"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:hint="@string/hint_random"
-                                android:imeOptions="actionNext"
-                                android:inputType="number"
-                                android:nextFocusUp="@id/public_key_text"
-                                android:nextFocusDown="@id/mtu_text"
-                                android:nextFocusForward="@id/dns_servers_text"
-                                android:text="@={config.interface.listenPort}"
-                                android:textAlignment="center" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/dns_servers_label_layout"
-                            android:layout_width="0dp"
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/addresses_label_text"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:hint="@string/dns_servers"
-                            app:layout_constraintEnd_toStartOf="@id/mtu_label_layout"
-                            app:layout_constraintHorizontal_chainStyle="spread"
-                            app:layout_constraintHorizontal_weight="0.7"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/addresses_label_layout">
+                            android:background="@null"
+                            android:imeOptions="actionNext"
+                            android:inputType="textNoSuggestions|textVisiblePassword"
+                            android:nextFocusUp="@id/public_key_text"
+                            android:nextFocusDown="@id/dns_servers_text"
+                            android:nextFocusForward="@id/listen_port_text"
+                            android:text="@={config.interface.addresses}"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Body"
+                            android:textColor="?attr/keyblockInk" />
+                    </LinearLayout>
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/dns_servers_text"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:imeOptions="actionNext"
-                                android:inputType="textNoSuggestions|textVisiblePassword"
-                                android:nextFocusUp="@id/addresses_label_text"
-                                android:nextFocusDown="@id/set_excluded_applications"
-                                android:nextFocusForward="@id/mtu_text"
-                                android:text="@={config.interface.dnsServers}" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/keyblock_table_row"
+                        android:minHeight="@dimen/keyblock_list_row"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/keyblock_space_8"
+                        android:paddingBottom="@dimen/keyblock_space_8">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/mtu_label_layout"
-                            android:layout_width="0dp"
+                        <TextView
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:hint="@string/mtu"
-                            app:expandedHintEnabled="false"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintHorizontal_weight="0.3"
-                            app:layout_constraintStart_toEndOf="@id/dns_servers_label_layout"
-                            app:layout_constraintTop_toBottomOf="@id/addresses_label_layout">
+                            android:labelFor="@id/listen_port_text"
+                            android:text="@string/listen_port"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label" />
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/mtu_text"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:hint="@string/hint_automatic"
-                                android:imeOptions="actionDone"
-                                android:inputType="number"
-                                android:nextFocusUp="@id/listen_port_text"
-                                android:nextFocusDown="@id/set_excluded_applications"
-                                android:nextFocusForward="@id/set_excluded_applications"
-                                android:text="@={config.interface.mtu}"
-                                android:textAlignment="center" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/set_excluded_applications"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="0dp"
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/listen_port_text"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_margin="4dp"
-                            android:nextFocusUp="@id/dns_servers_text"
-                            android:nextFocusDown="@id/peers_layout"
-                            android:nextFocusForward="@id/peers_layout"
-                            android:onClick="@{fragment::onRequestSetExcludedIncludedApplications}"
-                            android:text="@{config.interface.includedApplications.size > 0 ? @plurals/set_included_applications(config.interface.includedApplications.size, config.interface.includedApplications.size) : config.interface.excludedApplications.size > 0 ? @plurals/set_excluded_applications(config.interface.excludedApplications.size, config.interface.excludedApplications.size) : @string/all_applications}"
-                            android:textColor="?attr/colorSecondary"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@id/mtu_label_layout"
-                            app:rippleColor="?attr/colorSecondary"
-                            tools:text="4 excluded applications" />
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-                </com.google.android.material.card.MaterialCardView>
+                            android:background="@null"
+                            android:hint="@string/hint_random"
+                            android:imeOptions="actionNext"
+                            android:inputType="number"
+                            android:nextFocusUp="@id/public_key_text"
+                            android:nextFocusDown="@id/mtu_text"
+                            android:nextFocusForward="@id/dns_servers_text"
+                            android:text="@={config.interface.listenPort}"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Value"
+                            android:textColor="?attr/keyblockInk"
+                            android:textColorHint="?attr/keyblockMuted" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/keyblock_table_row"
+                        android:minHeight="@dimen/keyblock_list_row"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/keyblock_space_8"
+                        android:paddingBottom="@dimen/keyblock_space_8">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@id/dns_servers_text"
+                            android:text="@string/dns_servers"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label" />
+
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/dns_servers_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:imeOptions="actionNext"
+                            android:inputType="textNoSuggestions|textVisiblePassword"
+                            android:nextFocusUp="@id/addresses_label_text"
+                            android:nextFocusDown="@id/set_excluded_applications"
+                            android:nextFocusForward="@id/mtu_text"
+                            android:text="@={config.interface.dnsServers}"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Body"
+                            android:textColor="?attr/keyblockInk" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/keyblock_table_row"
+                        android:minHeight="@dimen/keyblock_list_row"
+                        android:orientation="vertical"
+                        android:paddingTop="@dimen/keyblock_space_8"
+                        android:paddingBottom="@dimen/keyblock_space_8">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@id/mtu_text"
+                            android:text="@string/mtu"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label" />
+
+                        <androidx.appcompat.widget.AppCompatEditText
+                            android:id="@+id/mtu_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:hint="@string/hint_automatic"
+                            android:imeOptions="actionDone"
+                            android:inputType="number"
+                            android:nextFocusUp="@id/listen_port_text"
+                            android:nextFocusDown="@id/set_excluded_applications"
+                            android:nextFocusForward="@id/set_excluded_applications"
+                            android:text="@={config.interface.mtu}"
+                            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Value"
+                            android:textColor="?attr/keyblockInk"
+                            android:textColorHint="?attr/keyblockMuted" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/set_excluded_applications"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/keyblock_list_row"
+                        android:background="@drawable/keyblock_table_row"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="start|center_vertical"
+                        android:nextFocusUp="@id/dns_servers_text"
+                        android:nextFocusDown="@id/peers_layout"
+                        android:nextFocusForward="@id/peers_layout"
+                        android:onClick="@{fragment::onRequestSetExcludedIncludedApplications}"
+                        android:paddingStart="@dimen/keyblock_space_16"
+                        android:paddingEnd="@dimen/keyblock_space_16"
+                        android:text="@{config.interface.includedApplications.size > 0 ? @plurals/set_included_applications(config.interface.includedApplications.size, config.interface.includedApplications.size) : config.interface.excludedApplications.size > 0 ? @plurals/set_excluded_applications(config.interface.excludedApplications.size, config.interface.excludedApplications.size) : @string/all_applications}"
+                        android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Button"
+                        android:textColor="?attr/keyblockUp"
+                        tools:text="4 excluded applications" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/peers_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:divider="@null"
                     android:orientation="vertical"
                     app:fragment="@{fragment}"
                     app:items="@{config.peers}"
                     app:layout="@{@layout/tunnel_editor_peer}"
                     tools:ignore="UselessLeaf" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/keyblock_rule"
+                    android:layout_marginTop="@dimen/keyblock_space_24"
+                    android:background="?attr/keyblockRule" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/add_peer_button"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
-                    android:background="?attr/colorPrimaryDark"
-                    android:gravity="center"
+                    android:layout_height="@dimen/keyblock_list_row"
+                    android:gravity="start|center_vertical"
                     android:onClick="@{() -> config.addPeer()}"
+                    android:paddingStart="@dimen/keyblock_space_16"
+                    android:paddingEnd="@dimen/keyblock_space_16"
                     android:text="@string/add_peer"
-                    android:textColor="?attr/colorSecondary"
-                    app:layout_anchorGravity="bottom"
-                    app:rippleColor="?attr/colorSecondary" />
+                    android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Button"
+                    android:textColor="?attr/keyblockUp"
+                    app:rippleColor="?attr/keyblockRule" />
             </LinearLayout>
         </ScrollView>
     </androidx.coordinatorlayout.widget.CoordinatorLayout>

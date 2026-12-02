@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
+  ~ SPDX-License-Identifier: Apache-2.0
+  -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/keyblock_list_row"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/keyblock_screen_margin"
+    android:paddingTop="@dimen/keyblock_space_8"
+    android:paddingEnd="@dimen/keyblock_screen_margin"
+    android:paddingBottom="@dimen/keyblock_space_8">
+
+    <ImageView
+        android:id="@android:id/icon"
+        android:layout_width="@dimen/keyblock_colophon_icon"
+        android:layout_height="@dimen/keyblock_colophon_icon"
+        android:contentDescription="@string/app_name"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/keyblock_space_16"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Body"
+            android:textColor="?attr/keyblockInk" />
+
+        <TextView
+            android:id="@android:id/summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Label"
+            android:textColor="?attr/keyblockMuted" />
+    </LinearLayout>
+</LinearLayout>

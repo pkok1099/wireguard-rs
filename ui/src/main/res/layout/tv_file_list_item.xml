@@ -19,14 +19,19 @@
     </data>
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="320dp"
-        android:layout_height="50dp"
-        android:layout_margin="8dp"
-        android:layout_marginTop="4dp"
+        android:layout_width="@dimen/keyblock_tv_file_card_width"
+        android:layout_height="@dimen/keyblock_tv_file_card_height"
+        android:layout_margin="@dimen/keyblock_space_8"
+        android:layout_marginTop="@dimen/keyblock_space_4"
         android:layout_marginBottom="0dp"
         android:checkable="true"
         android:focusable="true"
-        app:contentPadding="8dp">
+        app:cardBackgroundColor="@color/keyblock_tv_paper"
+        app:cardCornerRadius="0dp"
+        app:cardElevation="0dp"
+        app:contentPadding="@dimen/keyblock_space_8"
+        app:strokeColor="@color/keyblock_tv_rule"
+        app:strokeWidth="@dimen/keyblock_rule">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -36,7 +41,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@{key}"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Title"
+                android:textColor="@color/keyblock_tv_ink"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 

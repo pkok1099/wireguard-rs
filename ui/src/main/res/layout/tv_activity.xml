@@ -41,24 +41,27 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="?attr/keyblockGround">
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/banner_logo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginStart="5dp"
-            android:layout_marginTop="5dp"
-            app:cardElevation="2dp"
+            android:layout_marginStart="@dimen/keyblock_tv_banner_margin"
+            android:layout_marginTop="@dimen/keyblock_tv_banner_margin"
+            app:cardBackgroundColor="@android:color/transparent"
+            app:cardCornerRadius="0dp"
+            app:cardElevation="0dp"
             app:contentPadding="0dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
-                android:layout_width="320dp"
-                android:layout_height="67dp"
+                android:layout_width="@dimen/keyblock_tv_banner_width"
+                android:layout_height="@dimen/keyblock_tv_banner_height"
                 android:contentDescription="@string/app_name"
                 android:scaleType="fitXY"
                 app:srcCompat="@drawable/tv_logo_banner" />
@@ -69,7 +72,7 @@
             android:id="@+id/tunnel_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/keyblock_space_16"
             android:orientation="horizontal"
             android:visibility="@{(tunnels.isEmpty || !filesRoot.isEmpty) ? View.GONE : View.VISIBLE}"
             app:configurationHandler="@{tunnelRowConfigurationHandler}"
@@ -88,9 +91,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/keyblock_space_8"
             android:text="@{filesRoot}"
-            android:textAppearance="?attr/textAppearanceTitleLarge"
+            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Title"
+            android:textColor="?attr/keyblockInk"
             android:visibility="@{filesRoot.isEmpty ? View.GONE : View.VISIBLE}"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/banner_logo"
@@ -100,7 +104,7 @@
             android:id="@+id/files_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/keyblock_space_16"
             android:orientation="horizontal"
             android:visibility="@{filesRoot.isEmpty ? View.GONE : View.VISIBLE}"
             app:configurationHandler="@{filesRowConfigurationHandler}"
@@ -120,7 +124,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:text="@string/tv_add_tunnel_get_started"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Title"
+            android:textColor="?attr/keyblockInk"
             android:visibility="@{(filesRoot.isEmpty &amp;&amp; tunnels.isEmpty) ? View.VISIBLE : View.GONE}"
             app:layout_constraintBottom_toTopOf="@id/delete_button"
             app:layout_constraintEnd_toEndOf="parent"
@@ -130,27 +135,25 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/import_button"
-            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="16dp"
+            style="@style/Widget.WireGuard.Keyblock.Action"
+            android:layout_width="@dimen/keyblock_action"
+            android:layout_height="@dimen/keyblock_action"
+            android:layout_margin="@dimen/keyblock_space_16"
             android:minWidth="0dp"
             android:visibility="@{isDeleting ? View.GONE : View.VISIBLE}"
             app:icon="@{filesRoot.isEmpty ? @drawable/ic_action_add_white : @drawable/ic_arrow_back}"
-            app:iconPadding="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/delete_button"
-            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="16dp"
+            style="@style/Widget.WireGuard.Keyblock.Action"
+            android:layout_width="@dimen/keyblock_action"
+            android:layout_height="@dimen/keyblock_action"
+            android:layout_margin="@dimen/keyblock_space_16"
             android:minWidth="0dp"
             android:visibility="@{((tunnels.isEmpty &amp;&amp; !isDeleting) || !filesRoot.isEmpty) ? View.GONE : View.VISIBLE}"
             app:icon="@{isDeleting ? @drawable/ic_arrow_back : @drawable/ic_action_delete}"
-            app:iconPadding="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>

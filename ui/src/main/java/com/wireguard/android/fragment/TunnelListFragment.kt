@@ -100,32 +100,34 @@ class TunnelListFragment : BaseFragment() {
         super.onCreateView(inflater, container, savedInstanceState)
         binding = TunnelListFragmentBinding.inflate(inflater, container, false)
         val bottomSheet = AddTunnelsSheet()
-        binding?.apply {
-            createFab.setOnClickListener {
-                if (childFragmentManager.findFragmentByTag("BOTTOM_SHEET") != null)
-                    return@setOnClickListener
-                childFragmentManager.setFragmentResultListener(AddTunnelsSheet.REQUEST_KEY_NEW_TUNNEL, viewLifecycleOwner) { _, bundle ->
-                    when (bundle.getString(AddTunnelsSheet.REQUEST_METHOD)) {
-                        AddTunnelsSheet.REQUEST_CREATE -> {
-                            startActivity(Intent(requireActivity(), TunnelCreatorActivity::class.java))
-                        }
+        val showAddSheet = View.OnClickListener {
+            if (childFragmentManager.findFragmentByTag("BOTTOM_SHEET") != null)
+                return@OnClickListener
+            childFragmentManager.setFragmentResultListener(AddTunnelsSheet.REQUEST_KEY_NEW_TUNNEL, viewLifecycleOwner) { _, bundle ->
+                when (bundle.getString(AddTunnelsSheet.REQUEST_METHOD)) {
+                    AddTunnelsSheet.REQUEST_CREATE -> {
+                        startActivity(Intent(requireActivity(), TunnelCreatorActivity::class.java))
+                    }
 
-                        AddTunnelsSheet.REQUEST_IMPORT -> {
-                            tunnelFileImportResultLauncher.launch("*/*")
-                        }
+                    AddTunnelsSheet.REQUEST_IMPORT -> {
+                        tunnelFileImportResultLauncher.launch("*/*")
+                    }
 
-                        AddTunnelsSheet.REQUEST_SCAN -> {
-                            qrImportResultLauncher.launch(
-                                ScanOptions()
-                                    .setOrientationLocked(false)
-                                    .setBeepEnabled(false)
-                                    .setPrompt(getString(R.string.qr_code_hint))
-                            )
-                        }
+                    AddTunnelsSheet.REQUEST_SCAN -> {
+                        qrImportResultLauncher.launch(
+                            ScanOptions()
+                                .setOrientationLocked(false)
+                                .setBeepEnabled(false)
+                                .setPrompt(getString(R.string.qr_code_hint))
+                        )
                     }
                 }
-                bottomSheet.showNow(childFragmentManager, "BOTTOM_SHEET")
             }
+            bottomSheet.showNow(childFragmentManager, "BOTTOM_SHEET")
+        }
+        binding?.apply {
+            createFab.setOnClickListener(showAddSheet)
+            emptyAddButton.setOnClickListener(showAddSheet)
             executePendingBindings()
             snackbarUpdateShower.attach(mainContainer, createFab)
         }

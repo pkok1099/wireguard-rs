@@ -32,17 +32,21 @@
     </data>
 
     <com.wireguard.android.widget.TvCardView
-        android:layout_width="225dp"
-        android:layout_height="110dp"
-        android:layout_margin="8dp"
-        android:layout_marginTop="4dp"
+        android:layout_width="@dimen/keyblock_tv_card_width"
+        android:layout_height="@dimen/keyblock_tv_card_height"
+        android:layout_margin="@dimen/keyblock_space_8"
+        android:layout_marginTop="@dimen/keyblock_space_4"
         android:layout_marginBottom="0dp"
-        android:backgroundTint="@color/tv_list_item_tint"
         android:checkable="true"
         android:focusable="true"
-        app:contentPadding="8dp"
+        app:cardBackgroundColor="@color/keyblock_tv_paper"
+        app:cardCornerRadius="0dp"
+        app:cardElevation="0dp"
+        app:contentPadding="@dimen/keyblock_space_8"
         app:isDeleting="@{isDeleting}"
-        app:isUp="@{item.state == State.UP}">
+        app:isUp="@{item.state == State.UP}"
+        app:strokeColor="@color/keyblock_tv_rule"
+        app:strokeWidth="@dimen/keyblock_rule">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -53,16 +57,28 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@{item.name}"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Title"
+                android:textColor="@color/keyblock_tv_ink"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="@sample/interface_names.json/names/names/name" />
 
             <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tunnel_state"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.State"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tunnel_name"
+                app:tvStateWord="@{item.state}"
+                tools:text="Up" />
+
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tunnel_transfer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Value"
+                android:textColor="@color/keyblock_tv_muted"
                 android:visibility="@{isDeleting ? View.GONE : View.VISIBLE}"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -73,13 +89,33 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/tv_delete"
+                android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Body"
+                android:textColor="@color/keyblock_accent"
                 android:visibility="@{(isDeleting &amp;&amp; isFocused) ? View.VISIBLE : View.GONE}"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 tools:visibility="gone" />
 
+            <View
+                android:layout_width="0dp"
+                android:layout_height="@dimen/keyblock_state_rule"
+                android:background="@color/keyblock_tv_up"
+                android:visibility="@{item.state == State.UP ? View.VISIBLE : View.GONE}"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/keyblock_tv_focus_ring"
+                android:focusable="false"
+                android:visibility="@{isFocused ? View.VISIBLE : View.GONE}"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </com.wireguard.android.widget.TvCardView>
-
 </layout>

@@ -78,7 +78,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         binding = TunnelEditorFragmentBinding.inflate(inflater, container, false)
         binding?.apply {
             executePendingBindings()
-            privateKeyTextLayout.setEndIconOnClickListener { config?.`interface`?.generateKeyPair() }
+            privateKeyGenerate.setOnClickListener { config?.`interface`?.generateKeyPair() }
         }
         return binding?.root
     }

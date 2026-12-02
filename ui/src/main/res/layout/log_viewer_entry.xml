@@ -8,25 +8,55 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="6dp">
+    android:paddingStart="@dimen/keyblock_screen_margin"
+    android:paddingTop="@dimen/keyblock_space_8"
+    android:paddingEnd="@dimen/keyblock_screen_margin"
+    android:paddingBottom="@dimen/keyblock_space_8">
 
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/log_date"
-        android:layout_width="wrap_content"
+        android:id="@+id/log_time"
+        android:layout_width="@dimen/keyblock_log_time_column"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?android:attr/textColorPrimary"
+        android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Log"
+        android:textColor="?attr/keyblockMuted"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="Fri Mar 13 10:17:37 GMT+05:30 2020" />
+        tools:text="10:17:37.123" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/log_level"
+        android:layout_width="@dimen/keyblock_log_level_column"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/keyblock_space_8"
+        android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Log"
+        app:layout_constraintStart_toEndOf="@id/log_time"
+        app:layout_constraintTop_toTopOf="@id/log_time"
+        tools:text="D" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/log_tag"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/keyblock_space_8"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Log"
+        android:textFontWeight="500"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/log_level"
+        app:layout_constraintTop_toTopOf="@id/log_time"
+        tools:text="WireGuard/Application" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/log_msg"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?android:attr/textColorPrimary"
-        app:layout_constraintTop_toBottomOf="@id/log_date"
-        tools:text="FATAL EXCEPTION: Thread-2" />
+        android:layout_marginTop="@dimen/keyblock_space_4"
+        android:breakStrategy="simple"
+        android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Log"
+        android:textColor="?attr/keyblockInk"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@id/log_tag"
+        app:layout_constraintTop_toBottomOf="@id/log_time"
+        tools:text="CheckJNI is OFF." />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

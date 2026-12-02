@@ -9,7 +9,6 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.MenuProvider
 import androidx.databinding.DataBindingUtil
@@ -115,35 +114,26 @@ class TunnelDetailFragment : BaseFragment(), MenuProvider {
                     ?: continue
                 val publicKey = peer.item!!.publicKey
                 val peerStats = statistics.peer(publicKey)
-                if (peerStats == null || (peerStats.rxBytes == 0L && peerStats.txBytes == 0L)) {
-                    peer.transferLabel.visibility = View.GONE
-                    peer.transferText.visibility = View.GONE
+                if (peerStats == null) {
+                    peer.transferRxText.text = ""
+                    peer.transferTxText.text = ""
+                    peer.latestHandshakeText.text = getString(R.string.no_handshake)
                 } else {
-                    peer.transferText.text = getString(
-                        R.string.transfer_rx_tx,
-                        QuantityFormatter.formatBytes(peerStats.rxBytes),
-                        QuantityFormatter.formatBytes(peerStats.txBytes)
-                    )
-                    peer.transferLabel.visibility = View.VISIBLE
-                    peer.transferText.visibility = View.VISIBLE
-                }
-                if (peerStats == null || peerStats.latestHandshakeEpochMillis == 0L) {
-                    peer.latestHandshakeLabel.visibility = View.GONE
-                    peer.latestHandshakeText.visibility = View.GONE
-                } else {
-                    peer.latestHandshakeText.text = QuantityFormatter.formatEpochAgo(peerStats.latestHandshakeEpochMillis)
-                    peer.latestHandshakeLabel.visibility = View.VISIBLE
-                    peer.latestHandshakeText.visibility = View.VISIBLE
+                    peer.transferRxText.text = QuantityFormatter.formatBytes(peerStats.rxBytes)
+                    peer.transferTxText.text = QuantityFormatter.formatBytes(peerStats.txBytes)
+                    peer.latestHandshakeText.text = if (peerStats.latestHandshakeEpochMillis == 0L)
+                        getString(R.string.no_handshake)
+                    else
+                        QuantityFormatter.formatEpochAgo(peerStats.latestHandshakeEpochMillis)
                 }
             }
         } catch (e: Throwable) {
             for (i in 0 until binding.peersLayout.childCount) {
                 val peer: TunnelDetailPeerBinding = DataBindingUtil.getBinding(binding.peersLayout.getChildAt(i))
                     ?: continue
-                peer.transferLabel.visibility = View.GONE
-                peer.transferText.visibility = View.GONE
-                peer.latestHandshakeLabel.visibility = View.GONE
-                peer.latestHandshakeText.visibility = View.GONE
+                peer.transferRxText.text = ""
+                peer.transferTxText.text = ""
+                peer.latestHandshakeText.text = getString(R.string.no_handshake)
             }
         }
     }

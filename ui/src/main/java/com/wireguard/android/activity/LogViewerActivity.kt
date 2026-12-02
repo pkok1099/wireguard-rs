@@ -11,14 +11,9 @@ import android.content.ContentValues
 import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
-import android.graphics.Typeface.BOLD
 import android.net.Uri
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
-import android.text.Spannable
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
@@ -29,9 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.collection.CircularArray
 import androidx.core.app.ShareCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
@@ -72,15 +65,17 @@ class LogViewerActivity : AppCompatActivity() {
         yearFormatter.format(Date())
     }
 
-    private val defaultColor by lazy { resolveAttribute(com.google.android.material.R.attr.colorOnSurface) }
+    private val timeFormat = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
 
-    private val debugColor by lazy { ResourcesCompat.getColor(resources, R.color.debug_tag_color, theme) }
+    private val defaultColor by lazy { resolveAttribute(R.attr.keyblockInk) }
 
-    private val errorColor by lazy { ResourcesCompat.getColor(resources, R.color.error_tag_color, theme) }
+    private val mutedColor by lazy { resolveAttribute(R.attr.keyblockMuted) }
 
-    private val infoColor by lazy { ResourcesCompat.getColor(resources, R.color.info_tag_color, theme) }
+    private val errorColor by lazy { resolveAttribute(R.attr.keyblockError) }
 
-    private val warningColor by lazy { ResourcesCompat.getColor(resources, R.color.warning_tag_color, theme) }
+    private val infoColor by lazy { resolveAttribute(R.attr.keyblockUp) }
+
+    private val warningColor by lazy { resolveAttribute(R.attr.keyblockWarning) }
 
     private var lastUri: Uri? = null
 
@@ -102,7 +97,6 @@ class LogViewerActivity : AppCompatActivity() {
             recyclerView = this
             layoutManager = LinearLayoutManager(context)
             adapter = logAdapter
-            addItemDecoration(DividerItemDecoration(context, LinearLayoutManager.VERTICAL))
         }
 
         lifecycleScope.launch(Dispatchers.IO) { streamingLog() }
@@ -299,11 +293,11 @@ class LogViewerActivity : AppCompatActivity() {
 
     private inner class LogEntryAdapter : RecyclerView.Adapter<LogEntryAdapter.ViewHolder>() {
 
-        private inner class ViewHolder(val layout: View, var isSingleLine: Boolean = true) : RecyclerView.ViewHolder(layout)
+        private inner class ViewHolder(val layout: View) : RecyclerView.ViewHolder(layout)
 
         private fun levelToColor(level: String): Int {
             return when (level) {
-                "V", "D" -> debugColor
+                "V", "D" -> mutedColor
                 "E" -> errorColor
                 "I" -> infoColor
                 "W" -> warningColor
@@ -321,26 +315,14 @@ class LogViewerActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val line = logLines[position]
-            val spannable = if (position > 0 && logLines[position - 1].tag == line.tag)
-                SpannableString(line.msg)
-            else
-                SpannableString("${line.tag}: ${line.msg}").apply {
-                    setSpan(StyleSpan(BOLD), 0, "${line.tag}:".length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    setSpan(
-                        ForegroundColorSpan(levelToColor(line.level)),
-                        0, "${line.tag}:".length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                }
             holder.layout.apply {
-                findViewById<MaterialTextView>(R.id.log_date).text = line.time.toString()
-                findViewById<MaterialTextView>(R.id.log_msg).apply {
-                    setSingleLine()
-                    text = spannable
-                    setOnClickListener {
-                        isSingleLine = !holder.isSingleLine
-                        holder.isSingleLine = !holder.isSingleLine
-                    }
+                findViewById<MaterialTextView>(R.id.log_time).text = line.time?.let { timeFormat.format(it) } ?: ""
+                findViewById<MaterialTextView>(R.id.log_level).apply {
+                    text = line.level
+                    setTextColor(levelToColor(line.level))
                 }
+                findViewById<MaterialTextView>(R.id.log_tag).text = line.tag
+                findViewById<MaterialTextView>(R.id.log_msg).text = line.msg
             }
         }
     }
