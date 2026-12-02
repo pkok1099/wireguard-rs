@@ -3,6 +3,7 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="settings">
     <PreferenceCategory android:title="@string/settings_section_tunnel">
         <CheckBoxPreference
@@ -50,6 +51,7 @@
         <com.wireguard.android.preference.VersionPreference
             android:icon="@mipmap/ic_launcher"
             android:key="version"
-            android:layout="@layout/preference_version" />
+            android:layout="@layout/preference_version"
+            app:layout="@layout/preference_version" />
     </PreferenceCategory>
 </androidx.preference.PreferenceScreen>

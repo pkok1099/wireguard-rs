@@ -30,6 +30,7 @@ import com.wireguard.android.widget.TvCardView
 import com.wireguard.config.Attribute
 import com.wireguard.config.Config
 import com.wireguard.config.InetNetwork
+import com.wireguard.config.Peer
 import java.net.InetAddress
 import java.util.Optional
 
@@ -153,6 +154,13 @@ object BindingAdapters {
     fun setEndpointMetadata(view: TextView, config: Config?) {
         val endpoint = config?.peers?.firstOrNull()?.endpoint?.orElse(null)?.toString()
         view.text = endpoint ?: view.context.getString(R.string.no_endpoint)
+    }
+
+    @JvmStatic
+    @BindingAdapter("peerHeading")
+    fun setPeerHeading(view: TextView, peer: Peer?) {
+        val endpoint = peer?.endpoint?.orElse(null)?.toString()
+        view.text = endpoint ?: view.context.getString(R.string.peer)
     }
 
     @JvmStatic

@@ -28,8 +28,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:breakStrategy="simple"
-            android:text="@{item.endpoint.isPresent() ? item.endpoint.get().toString() : @string/peer}"
             android:textAppearance="@style/TextAppearance.WireGuard.Keyblock.Section"
+            app:peerHeading="@{item}"
             tools:text="192.168.0.1:51820" />
 
         <LinearLayout
