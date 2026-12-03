@@ -472,6 +472,7 @@ fun SignalApp(
     onScan: () -> Unit,
     onSave: (ObservableTunnel, String, Config) -> Unit,
     onOpenLog: () -> Unit,
+    onInstallTools: () -> Unit,
     onDonate: () -> Unit,
     onAddTile: () -> Unit,
     addTileAvailable: Boolean,
@@ -511,6 +512,7 @@ fun SignalApp(
             SettingsScreen(
                 onBack = { settings = false },
                 onOpenLog = onOpenLog,
+                onInstallTools = onInstallTools,
                 onDonate = onDonate,
                 onAddTile = onAddTile,
                 addTileAvailable = addTileAvailable,

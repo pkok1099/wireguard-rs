@@ -36,8 +36,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.wireguard.android.Application
+import com.wireguard.android.R
 import com.wireguard.android.util.UserKnobs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -115,12 +117,12 @@ fun NamingDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenLog: () -> Unit,
+    onInstallTools: () -> Unit,
     onDonate: () -> Unit,
     onAddTile: () -> Unit,
     addTileAvailable: Boolean,
     versionName: String
 ) {
-    val scope = rememberCoroutineScope()
 
     Column(
         Modifier
@@ -165,6 +167,11 @@ fun SettingsScreen(
                 setter = UserKnobs::setAllowRemoteControlIntents,
                 title = "Allow remote control apps",
                 subtitle = null
+            )
+            LinkRow(
+                stringResource(R.string.tools_installer_title),
+                stringResource(R.string.tools_installer_initial),
+                onInstallTools
             )
             LinkRow("View application log", "Logs may assist with debugging", onOpenLog)
             if (addTileAvailable) LinkRow("Add tile to quick settings panel", null, onAddTile)

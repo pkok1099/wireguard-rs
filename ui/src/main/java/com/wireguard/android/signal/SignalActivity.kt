@@ -35,7 +35,10 @@ import com.wireguard.android.backend.RustBackend
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.updater.Updater
+import com.wireguard.android.util.ToolsInstaller
 import com.wireguard.android.util.TunnelImporter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.wireguard.config.Config
 import kotlinx.coroutines.launch
 import java.io.ByteArrayInputStream
@@ -97,6 +100,7 @@ class SignalActivity : ComponentActivity() {
                     },
                     onSave = ::save,
                     onOpenLog = { startActivity(Intent(this, LogViewerActivity::class.java)) },
+                    onInstallTools = ::installTools,
                     onDonate = ::donate,
                     onAddTile = ::addQuickTile,
                     addTileAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
@@ -143,6 +147,24 @@ class SignalActivity : ComponentActivity() {
                     toast(it.message ?: "Could not change tunnel state")
                 }
             viewModel.refresh()
+        }
+    }
+
+    private fun installTools() {
+        lifecycleScope.launch {
+            toast(getString(R.string.tools_installer_working))
+            val result = withContext(Dispatchers.IO) {
+                runCatching { Application.getToolsInstaller().install() }.getOrNull()
+            }
+            val message = when {
+                result == null -> R.string.tools_installer_failure
+                result and (ToolsInstaller.YES or ToolsInstaller.MAGISK) == (ToolsInstaller.YES or ToolsInstaller.MAGISK) ->
+                    R.string.tools_installer_success_magisk
+                result and (ToolsInstaller.YES or ToolsInstaller.SYSTEM) == (ToolsInstaller.YES or ToolsInstaller.SYSTEM) ->
+                    R.string.tools_installer_success_system
+                else -> R.string.tools_installer_failure
+            }
+            toast(getString(message))
         }
     }
 
