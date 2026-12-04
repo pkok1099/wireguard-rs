@@ -8,9 +8,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Paint
 import android.graphics.Shader
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -107,8 +111,10 @@ fun SignalWord(
 
 
 /**
- * The switch from the approved sheet: a 40x22 rectangle with a square knob. Drawn on a
- * Canvas so the knob position is exact on every device. 48x40 touch target.
+ * The switch from the approved sheet: a 40x22 rectangle with a square knob. Track and
+ * border are drawn on a Canvas; the knob is a laid-out box whose x offset is driven by
+ * an animated progress value, so it visibly slides when [checked] flips instead of
+ * relying on the draw pass to reposition it. 48x40 touch target.
  */
 @Composable
 fun SignalSwitch(
@@ -127,6 +133,15 @@ fun SignalSwitch(
         checked -> SignalOnSignal
         else -> if (onSignal) SignalOnSignal else SignalInk
     }
+    val progress by animateFloatAsState(
+        targetValue = if (checked) 1f else 0f,
+        animationSpec = tween(durationMillis = 200),
+        label = "signalSwitchKnob"
+    )
+    // Rumus: D = H - 2g = 22 - 4 = 18dp; T = W - H = 40 - 22 = 18dp;
+    // g + D + T + g = 2 + 18 + 18 + 2 = 40 = W, jadi jarak knob ke tepi
+    // track sama 2dp di atas, bawah, kiri, dan kanan.
+    val knobX = 2.dp + 18.dp * progress
     Box(
         Modifier
             .size(width = 48.dp, height = 40.dp)
@@ -139,22 +154,22 @@ fun SignalSwitch(
             ),
         contentAlignment = androidx.compose.ui.Alignment.Center
     ) {
-        androidx.compose.foundation.Canvas(Modifier.size(width = 40.dp, height = 22.dp)) {
-            val stroke = 1.5.dp.toPx()
-            if (checked) drawRect(color = track)
-            drawRect(
-                color = borderColor,
-                topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, stroke / 2f),
-                size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(stroke)
-            )
-            val knobSize = 15.dp.toPx()
-            val pad = 2.dp.toPx()
-            val x = if (checked) size.width - knobSize - pad else pad
-            drawRect(
-                color = knob,
-                topLeft = androidx.compose.ui.geometry.Offset(x, (size.height - knobSize) / 2f),
-                size = androidx.compose.ui.geometry.Size(knobSize, knobSize)
+        Box(Modifier.size(width = 40.dp, height = 22.dp)) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val stroke = 1.5.dp.toPx()
+                if (checked) drawRect(color = track)
+                drawRect(
+                    color = borderColor,
+                    topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, stroke / 2f),
+                    size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke)
+                )
+            }
+            Box(
+                Modifier
+                    .offset(x = knobX, y = 2.dp)
+                    .size(18.dp)
+                    .background(knob)
             )
         }
     }

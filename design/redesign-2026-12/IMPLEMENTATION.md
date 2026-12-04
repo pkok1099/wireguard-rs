@@ -224,7 +224,7 @@ Dua bug dilaporkan setelah pemasangan: toggle tidak memperbarui tampilan, dan wa
    ke kedua layar, jadi perubahan state memaksa recompose.
 2. **Warna salah.** `Switch` Material3 memakai `colorPrimary` (kuning) untuk border/ikon checked —
    di atas baris kuning hasilnya track gelap dengan outline kuning. Diganti `SignalSwitch` buatan:
-   40×22 dp, kotak, border 1.5 dp, knob persegi 15 dp; di baris sinyal track jadi `#121210` dan knob
+   40×22 dp, kotak, border 1.5 dp, knob persegi 18 dp (rumus D = H − 2g, T = W − H, jarak 2 dp di semua sisi); di baris sinyal track jadi `#121210` dan knob
    `#E7FF3D`. Settings memakai varian yang sama.
 
 Tambahan: kegagalan `setStateAsync` dan penolakan izin VPN sekarang memunculkan Toast, tidak lagi
