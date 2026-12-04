@@ -26,7 +26,7 @@ class FileConfigStore(private val context: Context) : ConfigStore {
         val file = fileFor(name)
         if (!file.createNewFile())
             throw IOException(context.getString(R.string.config_file_exists_error, file.name))
-        FileOutputStream(file, false).use { it.write(config.toWgQuickString().toByteArray(StandardCharsets.UTF_8)) }
+        writeAtomically(file, config.toWgQuickString().toByteArray(StandardCharsets.UTF_8))
         return config
     }
 
@@ -47,6 +47,24 @@ class FileConfigStore(private val context: Context) : ConfigStore {
 
     private fun fileFor(name: String): File {
         return File(context.filesDir, "$name.conf")
+    }
+
+    /**
+     * Write-then-rename so a crash or power loss cannot truncate the only copy of
+     * a tunnel's configuration (and its private key).
+     */
+    @Throws(IOException::class)
+    private fun writeAtomically(file: File, contents: ByteArray) {
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        FileOutputStream(tmp, false).use { out ->
+            out.write(contents)
+            out.fd.sync()
+        }
+        if (!tmp.renameTo(file)) {
+            //noinspection ResultOfMethodCallIgnored
+            tmp.delete()
+            throw IOException("Unable to replace ${file.name}")
+        }
     }
 
     @Throws(BadConfigException::class, IOException::class)
@@ -72,7 +90,7 @@ class FileConfigStore(private val context: Context) : ConfigStore {
         val file = fileFor(name)
         if (!file.isFile)
             throw FileNotFoundException(context.getString(R.string.config_not_found_error, file.name))
-        FileOutputStream(file, false).use { stream -> stream.write(config.toWgQuickString().toByteArray(StandardCharsets.UTF_8)) }
+        writeAtomically(file, config.toWgQuickString().toByteArray(StandardCharsets.UTF_8))
         return config
     }
 

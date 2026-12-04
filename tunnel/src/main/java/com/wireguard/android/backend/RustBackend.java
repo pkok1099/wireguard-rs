@@ -30,6 +30,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.ReentrantLock;
 
 import androidx.annotation.Nullable;
 import androidx.collection.ArraySet;
@@ -45,9 +46,14 @@ public final class RustBackend implements Backend {
     @Nullable private static AlwaysOnCallback alwaysOnCallback;
     private static CompletableFuture<VpnService> vpnService = new CompletableFuture<>();
     private final Context context;
-    @Nullable private Config currentConfig;
-    @Nullable private Tunnel currentTunnel;
-    private int currentTunnelHandle = -1;
+    /** Serializes whole state changes; only ever held on IO threads. */
+    private final ReentrantLock activationLock = new ReentrantLock();
+    /** Guards the short field updates and the service generation counter. */
+    private final Object fieldLock = new Object();
+    @Nullable private volatile Config currentConfig;
+    @Nullable private volatile Tunnel currentTunnel;
+    private volatile int currentTunnelHandle = -1;
+    private int serviceGeneration; // guarded by fieldLock
 
     /**
      * Public constructor for RustBackend.
@@ -216,6 +222,15 @@ public final class RustBackend implements Backend {
      */
     @Override
     public State setState(final Tunnel tunnel, State state, @Nullable final Config config) throws Exception {
+        activationLock.lock();
+        try {
+            return setStateLocked(tunnel, state, config);
+        } finally {
+            activationLock.unlock();
+        }
+    }
+
+    private State setStateLocked(final Tunnel tunnel, State state, @Nullable final Config config) throws Exception {
         final State originalState = getState(tunnel);
 
         if (state == State.TOGGLE)
@@ -250,6 +265,11 @@ public final class RustBackend implements Backend {
 
             if (VpnService.prepare(context) != null)
                 throw new BackendException(Reason.VPN_NOT_AUTHORIZED);
+
+            final int generation;
+            synchronized (fieldLock) {
+                generation = serviceGeneration;
+            }
 
             final VpnService service;
             if (!vpnService.isDone()) {
@@ -340,33 +360,52 @@ public final class RustBackend implements Backend {
                     throw new BackendException(Reason.TUN_CREATION_ERROR);
                 Log.d(TAG, "Rust backend " + wgVersion());
                 handle = wgTurnOn(tunnel.getName(), tun.detachFd(), rsConfig);
-                currentTunnelHandle = handle;
             }
-            if (handle < 0)
+            if (handle < 0) {
+                // Nothing to close natively, but do not leave the started service
+                // (and the interface establish() may have created) behind.
+                service.stopSelf();
                 throw new BackendException(Reason.GO_ACTIVATION_ERROR_CODE, handle);
-
-            currentTunnel = tunnel;
-            currentConfig = config;
-
-            final int fdV4 = wgGetSocketV4(handle);
-            if (fdV4 != -1)
-                service.protect(fdV4);
-            else
-                Log.w(TAG, "No IPv4 UDP socket to protect");
-            final int fdV6 = wgGetSocketV6(handle);
-            if (fdV6 != -1)
-                service.protect(fdV6);
-            else
-                Log.d(TAG, "No IPv6 UDP socket to protect (IPv4-only fallback)");
-        } else {
-            if (currentTunnelHandle == -1) {
-                Log.w(TAG, "Tunnel already down");
-                return;
             }
-            int handleToClose = currentTunnelHandle;
-            currentTunnel = null;
-            currentTunnelHandle = -1;
-            currentConfig = null;
+
+            final int fd4 = wgGetSocketV4(handle);
+            final int fd6 = wgGetSocketV6(handle);
+            final boolean protectedV4 = fd4 == -1 || service.protect(fd4);
+            final boolean protectedV6 = fd6 == -1 || service.protect(fd6);
+            if ((fd4 != -1 || fd6 != -1) && !protectedV4 && !protectedV6) {
+                wgTurnOff(handle);
+                service.stopSelf();
+                throw new BackendException(Reason.UNABLE_TO_START_VPN);
+            }
+
+            if (fd4 == -1)
+                Log.w(TAG, "No IPv4 UDP socket to protect");
+            if (fd6 == -1)
+                Log.d(TAG, "No IPv6 UDP socket to protect (IPv4-only fallback)");
+
+            synchronized (fieldLock) {
+                if (generation != serviceGeneration) {
+                    // The service was destroyed while we were activating: close the
+                    // engine we just started instead of publishing a dead UP state.
+                    wgTurnOff(handle);
+                    throw new BackendException(Reason.UNABLE_TO_START_VPN);
+                }
+                currentTunnelHandle = handle;
+                currentTunnel = tunnel;
+                currentConfig = config;
+            }
+        } else {
+            final int handleToClose;
+            synchronized (fieldLock) {
+                if (currentTunnelHandle == -1) {
+                    Log.w(TAG, "Tunnel already down");
+                    return;
+                }
+                handleToClose = currentTunnelHandle;
+                currentTunnel = null;
+                currentTunnelHandle = -1;
+                currentConfig = null;
+            }
             wgTurnOff(handleToClose);
             try {
                 vpnService.get(0, TimeUnit.NANOSECONDS).stopSelf();
@@ -403,15 +442,21 @@ public final class RustBackend implements Backend {
         @Override
         public void onDestroy() {
             if (owner != null) {
-                final Tunnel tunnel = owner.currentTunnel;
-                if (tunnel != null) {
-                    if (owner.currentTunnelHandle != -1)
-                        wgTurnOff(owner.currentTunnelHandle);
+                final int handle;
+                final Tunnel tunnel;
+                synchronized (owner.fieldLock) {
+                    // Invalidate any activation that is still in flight.
+                    owner.serviceGeneration++;
+                    handle = owner.currentTunnelHandle;
+                    tunnel = owner.currentTunnel;
                     owner.currentTunnel = null;
                     owner.currentTunnelHandle = -1;
                     owner.currentConfig = null;
-                    tunnel.onStateChange(State.DOWN);
                 }
+                if (handle != -1)
+                    wgTurnOff(handle);
+                if (tunnel != null)
+                    tunnel.onStateChange(State.DOWN);
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
                 vpnService = vpnService.newIncompleteFuture();
